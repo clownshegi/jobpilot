@@ -22,6 +22,7 @@ export interface NavItem {
 declare module '@inertiajs/core' {
     interface PageProps {
         name: string;
+        demo: boolean;
         quote: { message: string; author: string };
         auth: Auth;
         flash: { vacancyImport: VacancyImport | null };
@@ -43,6 +44,8 @@ export interface User {
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    /** Set for temporary public-demo accounts. */
+    demo_expires_at: string | null;
     created_at: string;
     updated_at: string;
 }

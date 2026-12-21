@@ -36,7 +36,10 @@ const features = [
                     <Button variant="ghost" as-child>
                         <Link :href="route('login')">Log in</Link>
                     </Button>
-                    <Button as-child>
+                    <Button v-if="$page.props.demo" as-child>
+                        <Link :href="route('demo.start')" method="post" as="button">Try the demo</Link>
+                    </Button>
+                    <Button v-else as-child>
                         <Link :href="route('register')">Register</Link>
                     </Button>
                 </template>
@@ -49,6 +52,12 @@ const features = [
                 Track every vacancy and application in one place instead of a spreadsheet: a kanban board, import by link and AI matching against your
                 CV, with cover letters from a local model or the AI API of your choice.
             </p>
+            <div v-if="$page.props.demo && !$page.props.auth.user" class="mt-6">
+                <Button size="lg" as-child>
+                    <Link :href="route('demo.start')" method="post" as="button">Try the demo, no sign-up</Link>
+                </Button>
+                <p class="mt-2 text-sm text-muted-foreground">You get your own sample data. It is deleted after a day.</p>
+            </div>
 
             <div class="mt-12 grid gap-4 sm:grid-cols-2">
                 <div v-for="feature in features" :key="feature.title" class="rounded-xl border bg-card p-5">

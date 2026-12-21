@@ -8,13 +8,21 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\DemoController;
+use App\Http\Middleware\EnsureRegistrationIsOpen;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
+        ->middleware(EnsureRegistrationIsOpen::class)
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])
+        ->middleware(EnsureRegistrationIsOpen::class);
+
+    Route::post('demo', [DemoController::class, 'store'])
+        ->middleware('throttle:demo')
+        ->name('demo.start');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

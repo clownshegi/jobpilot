@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Services\Ai\AiClient;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,5 +34,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Inertia props are plain objects; only paginated collections keep the data/links/meta envelope.
         JsonResource::withoutWrapping();
+
+        // Each demo account queues ten AI scoring jobs, so one visitor can't start an unlimited number.
+        RateLimiter::for('demo', fn (Request $request) => Limit::perHour(5)->by((string) $request->ip()));
     }
 }

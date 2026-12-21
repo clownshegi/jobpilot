@@ -50,7 +50,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'demo_expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * A temporary public-demo account (see StartDemo).
+     */
+    public function isDemo(): bool
+    {
+        return $this->demo_expires_at !== null;
     }
 
     /**
