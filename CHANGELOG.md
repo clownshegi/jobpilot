@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-21
+
+First release: the tracker part of JobPilot.
+
+### Added
+
+- Vacancies, companies and applications, scoped to the signed-in user, with search and status filter.
+- Kanban board with drag and drop; every status change is stored in the application history.
+- Dashboard with counts per status and recently added vacancies.
+- Import a vacancy by link: a queued job (Horizon + Redis) reads the page's schema.org `JobPosting`
+  data, falls back to Open Graph tags, and blocks private and local addresses (SSRF protection).
+- Real-time updates over WebSockets (Reverb): import progress and board changes from other tabs.
+- Landing page and JobPilot branding.
+- Docker Compose for Postgres (pgvector), Redis, Horizon and Reverb; demo seed data.
+- CI on GitHub Actions: Pint, PHPStan (level 8), ESLint, Prettier, vue-tsc and Pest on Postgres.
+
+[0.1.0]: https://github.com/clownshegi/jobpilot/releases/tag/v0.1.0
