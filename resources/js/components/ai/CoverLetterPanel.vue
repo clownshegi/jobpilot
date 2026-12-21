@@ -48,7 +48,7 @@ const { copy, copied } = useClipboard({ legacy: true });
 
         <template v-else>
             <div v-if="current?.status === 'pending'" class="flex items-center gap-2 text-sm text-muted-foreground">
-                <LoaderCircle class="size-4 animate-spin" /> Writing a draft in {{ current.language }}. A local model needs up to a minute.
+                <LoaderCircle class="size-4 animate-spin" /> Writing a draft in {{ current.language }}. This can take up to a minute.
             </div>
 
             <p v-else-if="current?.status === 'failed'" class="text-sm text-destructive">{{ current.message }}</p>

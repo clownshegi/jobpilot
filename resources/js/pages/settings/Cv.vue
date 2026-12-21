@@ -44,7 +44,8 @@ const save = () => form.put(route('cv.update'), { preserveScroll: true, onSucces
                         />
                         <InputError :message="form.errors.cv" />
                         <p class="text-xs text-muted-foreground">
-                            Scoring runs on JobPilot's own AI service with a local model, so your CV is not sent to third parties.
+                            Your CV goes only to JobPilot's AI service. With its default local models it never leaves your machine; if the service is
+                            set up with a hosted AI API, that provider receives it too.
                         </p>
                     </div>
 

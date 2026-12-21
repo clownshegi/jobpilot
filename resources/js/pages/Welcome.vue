@@ -47,7 +47,7 @@ const features = [
             <h1 class="max-w-2xl text-4xl font-semibold tracking-tight lg:text-5xl">Your job search, on autopilot.</h1>
             <p class="mt-4 max-w-2xl text-lg text-muted-foreground">
                 Track every vacancy and application in one place instead of a spreadsheet: a kanban board, import by link and AI matching against your
-                CV, with cover letters written by a local model.
+                CV, with cover letters from a local model or the AI API of your choice.
             </p>
 
             <div class="mt-12 grid gap-4 sm:grid-cols-2">
