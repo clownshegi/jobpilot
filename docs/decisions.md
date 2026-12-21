@@ -144,3 +144,23 @@ are created in several places: the form, import by link, the seeder.
 - Calling it from the browser: this would expose the service token.
 - Reading scores from the Python side on every page view: the service would become a hard
   dependency of every list.
+
+## 13. Hosted AI APIs as optional providers, chosen separately for embeddings and text
+
+**Context.** A 14B local model needs a decent GPU. Some users would rather use an API key they already have.
+
+**Decision.**
+- Two settings: `AI_EMBEDDING_PROVIDER` and `AI_GENERATION_PROVIDER`. Local embeddings with a hosted
+  LLM for letters is a sensible mix: embeddings are cheap, letter quality is what a hosted model improves.
+- One "OpenAI-compatible" provider covers OpenAI, OpenRouter, Groq, API gateways and local servers
+  (LM Studio, vLLM, Ollama's own `/v1`), because they all speak the same protocol.
+  Anthropic gets its own provider for letters; it has no embeddings API.
+- Plain `httpx` instead of vendor SDKs: each provider is about 40 lines, shares error handling with
+  Ollama and is tested with `httpx.MockTransport`.
+- The score is calibrated per embedding model (`eval --calibrate`), since similarity ranges differ a lot
+  between models.
+- Local stays the default. The CV page says plainly that a hosted provider receives the CV.
+
+**Alternatives.** LiteLLM: one more dependency and abstraction for three providers. Official SDKs: three
+client styles and harder to fake in tests.
+

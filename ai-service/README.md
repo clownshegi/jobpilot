@@ -5,7 +5,10 @@ A small FastAPI service that JobPilot's Laravel app calls through its queue. It 
 1. **Embeds vacancies** into Postgres with pgvector, and re-embeds only when the text or model changes.
 2. **Matches a CV against a vacancy.** It returns a 0–100 score, a verdict, and an explanation of
    which required and nice-to-have skills are covered or missing.
-3. **Drafts a cover letter** with a local LLM through Ollama. The letter uses only facts from the CV.
+3. **Drafts a cover letter** with an LLM. The letter uses only facts from the CV.
+
+Models run locally through Ollama by default. Embeddings and letters can each come from a hosted API instead:
+any OpenAI-compatible one, or Anthropic for letters.
 
 It stores no users and no CVs, only vacancy ids and vectors. Laravel owns the data and passes in the
 vacancy ids a user is allowed to see.
@@ -108,9 +111,44 @@ All settings are `AI_*` environment variables. See [app/config.py](app/config.py
 | --- | --- | --- |
 | `AI_DATABASE_URL` | `postgresql://jobpilot:secret@127.0.0.1:5432/jobpilot` | Tables live in the `ai` schema |
 | `AI_API_TOKEN` | none | Shared secret with Laravel; no auth when unset |
-| `AI_PROVIDER` | `ollama` | `fake` uses offline models (hashing embedder, template letters) |
+| `AI_EMBEDDING_PROVIDER` | `ollama` | `ollama`, `openai` (any OpenAI-compatible API) or `fake` (offline hashing embedder) |
 | `AI_EMBEDDING_MODEL` | `nomic-embed-text` | Change `AI_EMBEDDING_DIMENSIONS` with it |
-| `AI_GENERATION_MODEL` | `qwen2.5:14b` | Any Ollama chat model |
+| `AI_GENERATION_PROVIDER` | `ollama` | `ollama`, `openai`, `anthropic` or `fake` (template letters) |
+| `AI_GENERATION_MODEL` | `qwen2.5:14b` | A model of the chosen provider |
+| `AI_OPENAI_BASE_URL`, `AI_OPENAI_API_KEY` | OpenAI, none | Any OpenAI-compatible API; local servers need no key |
+| `AI_ANTHROPIC_API_KEY` | none | Required for `anthropic` |
+| `AI_SEMANTIC_WEIGHT`, `AI_SIMILARITY_FLOOR`, `AI_SIMILARITY_CEILING` | 0.6, 0.62, 0.80 | Tuned for `nomic-embed-text` |
+
+## Using a hosted API
+
+Copy [.env.example](.env.example) to `ai-service/.env` and fill in a provider. Docker Compose reads that file
+too, and git ignores it, so keys stay on your machine.
+
+```bash
+# Letters by Claude, embeddings still local
+AI_GENERATION_PROVIDER=anthropic
+AI_GENERATION_MODEL=claude-sonnet-5-5
+AI_ANTHROPIC_API_KEY=sk-ant-...
+
+# Or letters by any OpenAI-compatible API (OpenRouter shown)
+AI_GENERATION_PROVIDER=openai
+AI_OPENAI_BASE_URL=https://openrouter.ai/api/v1
+AI_OPENAI_API_KEY=sk-or-...
+AI_GENERATION_MODEL=openai/gpt-4o-mini
+```
+
+Then `docker compose up -d ai` and check `http://localhost:8100/health`.
+
+**Changing the embedding model needs two more steps.**
+1. Every model has its own vector size and similarity range. `text-embedding-3-small` can return 768
+   dimensions on request, so it fits the existing table. For another size, set `AI_EMBEDDING_DIMENSIONS`;
+   the service refuses to start until you drop the old table (it tells you how).
+2. Recalibrate the score: `python -m eval.evaluate --calibrate` prints the `AI_SIMILARITY_*` and
+   `AI_SEMANTIC_WEIGHT` values that fit the new model best on the labelled set.
+
+Vacancies are re-embedded automatically the next time they are scored, because each vector records its model.
+
+A hosted API receives the CV and vacancy text. With Ollama nothing leaves the machine.
 
 ## Quality
 

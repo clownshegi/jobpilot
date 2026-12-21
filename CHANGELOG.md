@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Hosted AI APIs as an alternative to local models: any OpenAI-compatible API (OpenAI, OpenRouter, Groq,
+  gateways, LM Studio) for embeddings and letters, Anthropic Claude for letters. Chosen separately with
+  `AI_EMBEDDING_PROVIDER` / `AI_GENERATION_PROVIDER`; keys live in `ai-service/.env`.
+- `python -m eval.evaluate --calibrate` suggests score settings for a new embedding model.
+- Mailpit catches local email (sign-up verification) at http://localhost:8025.
+
 ## [0.2.0] - 2026-12-21
 
 AI matching: a Python service scores vacancies against your CV and drafts cover letters.
@@ -36,5 +46,6 @@ First release: the tracker part of JobPilot.
 - Docker Compose for Postgres (pgvector), Redis, Horizon and Reverb; demo seed data.
 - CI on GitHub Actions: Pint, PHPStan (level 8), ESLint, Prettier, vue-tsc and Pest on Postgres.
 
+[Unreleased]: https://github.com/clownshegi/jobpilot/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/clownshegi/jobpilot/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/clownshegi/jobpilot/releases/tag/v0.1.0
