@@ -42,7 +42,7 @@ useUserEvent('board.changed', () => router.reload({ only: ['columns'] }));
             </div>
 
             <div class="flex flex-1 gap-4 overflow-x-auto pb-2">
-                <section v-for="column in columns" :key="column.status" class="flex w-72 shrink-0 flex-col rounded-xl bg-muted/50">
+                <section v-for="column in columns" :key="column.status" class="flex min-w-60 flex-1 flex-col rounded-xl bg-muted/50">
                     <header class="flex items-center justify-between px-3 pb-2 pt-3">
                         <span :class="cn('rounded-full px-2 py-0.5 text-xs font-medium', statusClasses[column.status])">{{ column.label }}</span>
                         <span class="text-xs text-muted-foreground">{{ column.applications.length }}</span>
