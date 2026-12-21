@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app import api
@@ -49,6 +50,12 @@ def create_app(
     )
     app.include_router(api.public)
     app.include_router(api.router)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exception: RequestValidationError) -> JSONResponse:
+        # FastAPI echoes the offending input by default; requests may carry an API key, so don't.
+        errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exception.errors()]
+        return JSONResponse({"detail": errors}, status_code=422)
 
     @app.exception_handler(ProviderError)
     async def provider_unavailable(request: Request, exception: ProviderError) -> JSONResponse:

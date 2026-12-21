@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
 
 
 class Vacancy(BaseModel):
@@ -63,10 +63,28 @@ class RankResponse(BaseModel):
     model: str
 
 
+class LetterModel(BaseModel):
+    """A user's own model and API key, used instead of the service's generator for one letter."""
+
+    provider: Literal["openai", "anthropic"]
+    model: str = Field(min_length=1, max_length=200)
+    api_key: SecretStr
+    # OpenAI-compatible APIs only; defaults to OpenAI. Laravel checks it points to a public host.
+    base_url: HttpUrl | None = None
+
+    @field_validator("api_key")
+    @classmethod
+    def _key_is_set(cls, value: SecretStr) -> SecretStr:
+        if not 1 <= len(value.get_secret_value()) <= 500:
+            raise ValueError("must be 1 to 500 characters")
+        return value
+
+
 class CoverLetterRequest(BaseModel):
     cv: str = Field(min_length=50, max_length=50_000)
     vacancy: Vacancy
     language: str = Field(default="English", max_length=40)
+    generator: LetterModel | None = None
 
 
 class CoverLetterResponse(BaseModel):

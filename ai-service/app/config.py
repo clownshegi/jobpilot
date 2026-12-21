@@ -4,6 +4,9 @@ from typing import Literal
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+OPENAI_URL = "https://api.openai.com/v1"
+ANTHROPIC_URL = "https://api.anthropic.com"
+
 EmbeddingProvider = Literal["ollama", "openai", "fake"]
 GenerationProvider = Literal["ollama", "openai", "anthropic", "fake"]
 
@@ -33,13 +36,13 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
 
     # Any OpenAI-compatible API: OpenAI, OpenRouter, Groq, an API gateway, LM Studio...
-    openai_base_url: str = "https://api.openai.com/v1"
+    openai_base_url: str = OPENAI_URL
     openai_api_key: SecretStr | None = None
     # Send "dimensions" with embedding requests (text-embedding-3-* supports it). Turn off for
     # APIs that reject the field, and set AI_EMBEDDING_DIMENSIONS to the model's own size instead.
     openai_request_dimensions: bool = True
 
-    anthropic_base_url: str = "https://api.anthropic.com"
+    anthropic_base_url: str = ANTHROPIC_URL
     anthropic_api_key: SecretStr | None = None
 
     # Match score = semantic_weight * semantic + (1 - semantic_weight) * skill coverage.

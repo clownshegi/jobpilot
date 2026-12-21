@@ -65,8 +65,11 @@ class MatchingService:
         [cv_embedding] = await self.embedder.embed([cv], kind="query")
         return await self.repository.nearest(cv_embedding, vacancy_ids, limit)
 
-    async def cover_letter(self, cv: str, vacancy: Vacancy, language: str) -> str:
-        return await self.generator.generate(
+    async def cover_letter(
+        self, cv: str, vacancy: Vacancy, language: str, generator: TextGenerator | None = None
+    ) -> str:
+        """Drafts a letter with the service's model, or with the one passed in (a user's own API key)."""
+        return await (generator or self.generator).generate(
             COVER_LETTER_SYSTEM.format(language=language),
             COVER_LETTER_PROMPT.format(vacancy=vacancy.as_text(), cv=cv.strip()),
         )

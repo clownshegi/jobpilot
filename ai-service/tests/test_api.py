@@ -1,5 +1,11 @@
-import httpx
+from contextlib import AsyncExitStack
 
+import httpx
+import pytest
+
+from app import api
+from app.providers.base import TextGenerator
+from app.providers.fake import TemplateGenerator
 from tests.data import LARAVEL_CV, LARAVEL_VACANCY, ML_CV, ML_VACANCY
 
 
@@ -88,6 +94,43 @@ async def test_cover_letter_passes_vacancy_and_cv_to_the_model(client: httpx.Asy
     assert response.status_code == 200
     assert response.json()["model"] == "template"
     assert "Middle Laravel Developer at Northwind Software" in response.json()["text"]
+
+
+async def test_cover_letter_can_use_the_users_own_model(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[object, ...]] = []
+
+    def fake_hosted(
+        provider: str, model: str, key: str, base_url: str, timeout: float, stack: AsyncExitStack
+    ) -> TextGenerator:
+        calls.append((provider, model, key, base_url))
+        generator = TemplateGenerator()
+        generator.model = model
+        return generator
+
+    monkeypatch.setattr(api, "hosted_generator", fake_hosted)
+    own = {"provider": "anthropic", "model": "claude-sonnet-5-5", "api_key": "sk-ant-user"}
+
+    response = await client.post(
+        "/v1/cover-letter", json={"cv": LARAVEL_CV, "vacancy": LARAVEL_VACANCY, "generator": own}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["model"] == "claude-sonnet-5-5"
+    assert calls == [("anthropic", "claude-sonnet-5-5", "sk-ant-user", "https://api.anthropic.com")]
+
+
+async def test_validation_errors_never_echo_an_api_key(client: httpx.AsyncClient) -> None:
+    own = {"provider": "gemini", "model": "x", "api_key": "sk-very-secret"}
+
+    response = await client.post(
+        "/v1/cover-letter", json={"cv": LARAVEL_CV, "vacancy": LARAVEL_VACANCY, "generator": own}
+    )
+
+    assert response.status_code == 422
+    assert "sk-very-secret" not in response.text
+    assert response.json()["detail"][0]["loc"] == ["body", "generator", "provider"]
 
 
 async def test_validation_errors(client: httpx.AsyncClient) -> None:

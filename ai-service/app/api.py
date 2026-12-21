@@ -1,9 +1,11 @@
 import secrets
+from contextlib import AsyncExitStack
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 
-from app.config import Settings
+from app.config import ANTHROPIC_URL, OPENAI_URL, Settings
+from app.providers.factory import hosted_generator
 from app.schemas import (
     CoverLetterRequest,
     CoverLetterResponse,
@@ -120,6 +122,21 @@ async def rank(payload: RankRequest, service: Service) -> RankResponse:
 
 
 @router.post("/cover-letter")
-async def cover_letter(payload: CoverLetterRequest, service: Service) -> CoverLetterResponse:
-    text = await service.cover_letter(payload.cv, payload.vacancy, payload.language)
-    return CoverLetterResponse(text=text, model=service.generator.model)
+async def cover_letter(
+    payload: CoverLetterRequest, service: Service, settings: Annotated[Settings, Depends(get_settings)]
+) -> CoverLetterResponse:
+    """Drafts a letter; with "generator" set, the user's own model and API key write it."""
+    async with AsyncExitStack() as stack:
+        generator = service.generator
+        if spec := payload.generator:
+            default_url = OPENAI_URL if spec.provider == "openai" else ANTHROPIC_URL
+            generator = hosted_generator(
+                spec.provider,
+                spec.model,
+                spec.api_key.get_secret_value(),
+                str(spec.base_url) if spec.base_url else default_url,
+                settings.request_timeout,
+                stack,
+            )
+        text = await service.cover_letter(payload.cv, payload.vacancy, payload.language, generator)
+    return CoverLetterResponse(text=text, model=generator.model)
