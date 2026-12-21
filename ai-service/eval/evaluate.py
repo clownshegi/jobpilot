@@ -1,8 +1,9 @@
 """
 Measures match quality on hand-labelled CV/vacancy pairs (eval/dataset.json).
 
-    python -m eval.evaluate                    # nomic-embed-text via Ollama
+    python -m eval.evaluate                    # the embedder from AI_* settings (nomic-embed-text via Ollama)
     python -m eval.evaluate --provider fake    # offline lexical baseline, no model needed
+    python -m eval.evaluate --calibrate        # suggest AI_SIMILARITY_* values for another embedding model
     python -m eval.evaluate --write            # also save the report to eval/RESULTS.md
 
 For each CV the vacancies are ranked by score and compared with the labels:
@@ -17,20 +18,19 @@ import argparse
 import asyncio
 import json
 import math
+from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from datetime import date
 from itertools import combinations
 from pathlib import Path
 
-import httpx
 import numpy as np
 
-from app.config import Settings
+from app.config import EmbeddingProvider, Settings
 from app.matching.scorer import ScoringConfig, cosine_similarity, score_match
 from app.matching.skills import VacancySkills, extract_skills, extract_vacancy_skills
 from app.providers.base import Embedder
-from app.providers.fake import HashingEmbedder
-from app.providers.ollama import OllamaEmbedder
+from app.providers.factory import build_embedder
 from app.schemas import Vacancy
 
 HERE = Path(__file__).parent
@@ -141,6 +141,32 @@ def evaluate(scored: list[Scored]) -> dict[str, float]:
     }
 
 
+def calibrate(pairs: list[Pair]) -> tuple[ScoringConfig, dict[str, float]]:
+    """
+    Grid search for the rescaling range and semantic weight that get the most verdicts right
+    (ties broken by NDCG@5). Every embedding model has its own similarity range, so a new
+    model needs this before its scores mean anything.
+    """
+    similarities = np.array([pair.similarity for pair in pairs])
+    floors = np.quantile(similarities, np.linspace(0.05, 0.60, 12))
+    ceilings = np.quantile(similarities, np.linspace(0.70, 1.00, 7))
+
+    best: tuple[tuple[float, float], ScoringConfig, dict[str, float]] | None = None
+    for floor in floors:
+        for ceiling in ceilings:
+            if ceiling - floor < 0.02:
+                continue
+            for weight in (0.3, 0.4, 0.5, 0.6, 0.7):
+                config = ScoringConfig(weight, round(float(floor), 2), round(float(ceiling), 2))
+                metrics = evaluate(score_all(pairs, config))
+                key = (metrics["verdict"], metrics["ndcg@5"])
+                if best is None or key > best[0]:
+                    best = (key, config, metrics)
+
+    assert best is not None
+    return best[1], best[2]
+
+
 def similarity_by_label(pairs: list[Pair]) -> dict[int, tuple[float, float, float]]:
     stats = {}
     for label in (0, 1, 2):
@@ -185,18 +211,36 @@ def report(model: str, pairs: list[Pair], settings: Settings) -> str:
 
 async def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m eval.evaluate")
-    parser.add_argument("--provider", choices=["ollama", "fake"], default="ollama")
+    parser.add_argument(
+        "--provider", choices=["ollama", "openai", "fake"], help="override AI_EMBEDDING_PROVIDER"
+    )
+    parser.add_argument("--calibrate", action="store_true", help="suggest AI_SIMILARITY_* and weight values")
     parser.add_argument("--write", action="store_true", help="save the report to eval/RESULTS.md")
     args = parser.parse_args()
 
     settings = Settings()
-    async with httpx.AsyncClient(base_url=settings.ollama_url, timeout=settings.request_timeout) as http:
-        embedder: Embedder = (
-            HashingEmbedder(settings.embedding_dimensions)
-            if args.provider == "fake"
-            else OllamaEmbedder(http, settings.embedding_model, settings.embedding_dimensions)
-        )
+    if args.provider:
+        provider: EmbeddingProvider = args.provider
+        settings = settings.model_copy(update={"embedding_provider": provider})
+
+    async with AsyncExitStack() as stack:
+        embedder: Embedder = build_embedder(settings, stack)
         pairs = await build_pairs(embedder)
+
+    if args.calibrate:
+        config, metrics = calibrate(pairs)
+        settings = settings.model_copy(
+            update={
+                "semantic_weight": config.semantic_weight,
+                "similarity_floor": config.similarity_floor,
+                "similarity_ceiling": config.similarity_ceiling,
+            }
+        )
+        print(f"Best for {embedder.model}: verdict accuracy {metrics['verdict']:.3f}, ", end="")
+        print(f"NDCG@5 {metrics['ndcg@5']:.3f}")
+        print(f"AI_SEMANTIC_WEIGHT={config.semantic_weight}")
+        print(f"AI_SIMILARITY_FLOOR={config.similarity_floor}")
+        print(f"AI_SIMILARITY_CEILING={config.similarity_ceiling}\n")
 
     text = report(embedder.model, pairs, settings)
     print(text)
