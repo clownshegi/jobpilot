@@ -227,8 +227,9 @@ return [
 
     'environments' => [
         'production' => [
+            // Sized for a small VPS (2-4 GB RAM) that also runs Postgres and the AI service.
             'supervisor-1' => [
-                'maxProcesses' => 10,
+                'maxProcesses' => 3,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],

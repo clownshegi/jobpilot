@@ -159,3 +159,22 @@ jobs:
 
       - name: pytest
         run: pytest
+
+  docker:
+    name: Production image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: >
+          docker build
+          --build-arg VITE_REVERB_APP_KEY=ci
+          --build-arg VITE_REVERB_HOST=localhost
+          --tag jobpilot-app .
+
+      - name: Boots and serves PHP
+        run: |
+          docker run --rm --entrypoint php jobpilot-app -m | grep -E "pdo_pgsql|pcntl|intl"
+          docker run --rm -e APP_KEY=base64:$(openssl rand -base64 32) jobpilot-app php artisan about --only=environment
+

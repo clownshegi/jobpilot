@@ -1,0 +1,135 @@
+# Production / public demo on one server. Usage (see docs/deploy.md):
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# .env.production holds both the app settings and the values used below.
+
+# Its own project name, so it never touches the containers of the development docker-compose.yml.
+name: jobpilot-prod
+
+x-app: &app
+  build:
+    context: .
+    args:
+      VITE_APP_NAME: "${APP_NAME:-JobPilot}"
+      VITE_REVERB_APP_KEY: "${REVERB_APP_KEY:?set REVERB_APP_KEY}"
+      VITE_REVERB_HOST: "${APP_DOMAIN:?set APP_DOMAIN}"
+      VITE_REVERB_PORT: "${HTTPS_PORT:-443}"
+  image: jobpilot-app
+  restart: unless-stopped
+  env_file: .env.production
+  environment: &app-env
+    # Inside the network services are reached by name; these win over .env.production.
+    DB_HOST: pgsql
+    REDIS_HOST: redis
+    REVERB_HOST: reverb
+    REVERB_PORT: 8080
+    REVERB_SCHEME: http
+    AI_SERVICE_URL: http://ai:8100
+  depends_on:
+    pgsql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      SERVER_NAME: "${APP_DOMAIN}"
+      RUN_MIGRATIONS: "true"
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      # Certificates survive a rebuild, so Let's Encrypt is not asked again on every deploy.
+      - caddy-data:/data
+      - caddy-config:/config
+
+  horizon:
+    <<: *app
+    command: ["php", "artisan", "horizon"]
+    # The image's health check probes the web server, which only runs in `web`.
+    healthcheck:
+      disable: true
+
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
+  ai:
+    build: ./ai-service
+    image: jobpilot-ai
+    restart: unless-stopped
+    env_file:
+      - path: ./ai-service/.env
+        required: false
+    environment:
+      AI_DATABASE_URL: "postgresql://${DB_USERNAME}:${DB_PASSWORD}@pgsql:5432/${DB_DATABASE}"
+      AI_API_TOKEN: "${AI_SERVICE_TOKEN:?set AI_SERVICE_TOKEN}"
+      AI_OLLAMA_URL: "${AI_OLLAMA_URL:-http://ollama:11434}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      pgsql:
+        condition: service_healthy
+
+  # Embeddings run on the server's CPU (nomic-embed-text, ~300 MB). Letters are better written by a
+  # hosted model: a 14B model on a small VPS takes minutes. See ai-service/.env.example.
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+
+  # Downloads the embedding model once; exits when it is there.
+  ollama-pull:
+    image: ollama/ollama
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${AI_EMBEDDING_MODEL:-nomic-embed-text}"]
+    depends_on:
+      - ollama
+    restart: "no"
+
+  pgsql:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_DATABASE}"
+      POSTGRES_USER: "${DB_USERNAME}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+      - ./docker/production/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgsql-data:
+  redis-data:
+  ollama-models:
+  caddy-data:
+  caddy-config:

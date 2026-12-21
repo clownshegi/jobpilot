@@ -1,0 +1,20 @@
+# FrankenPHP is Caddy with PHP built in: it serves the app and gets a Let's Encrypt
+# certificate for SERVER_NAME by itself.
+{
+	frankenphp
+}
+
+{$SERVER_NAME:localhost} {
+	root * /app/public
+	encode zstd br gzip
+
+	# Reverb's WebSockets share the site's origin and certificate, so the browser needs no extra port.
+	@reverb path /app/*
+	reverse_proxy @reverb reverb:8080
+
+	# Built assets have hashed names and never change.
+	@assets path /build/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+}
