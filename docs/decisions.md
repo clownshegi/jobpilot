@@ -86,3 +86,39 @@ it is framework boilerplate built around `env()`.
 
 **Alternatives.** A baseline file or `@phpstan-ignore` comments would make CI green on day one but let new
 null bugs in silently. Level 9–max mostly adds noise about `mixed` coming from Eloquent and validated input.
+
+## 9. The AI service owns no users and its own schema
+
+**Context.** Matching needs Python's ML ecosystem; everything else lives in Laravel.
+
+**Decision.** `ai-service/` is a separate FastAPI app with its tables in the Postgres schema `ai`, so
+Laravel migrations (`migrate:fresh` included) never touch them. It stores only vacancy ids and vectors.
+Laravel decides what a user may see and passes those vacancy ids to `/v1/rank`. Requests carry a shared
+bearer token. The schema is created by idempotent SQL on startup rather than Alembic: one table does
+not justify a migration tool, and a changed vector size fails loudly with instructions.
+
+**Alternatives.** Embeddings in Laravel's own tables via a PHP pgvector package: one fewer service, but
+the embedding and evaluation code would end up in Python anyway.
+
+## 10. Match score = embeddings + a skill dictionary, explained without an LLM
+
+**Context.** A single similarity number cannot tell a user *why* a vacancy fits or what is missing.
+
+**Decision.** The score blends cosine similarity (rescaled to a calibrated range) with coverage of
+skills found by a curated dictionary. Nice-to-have skills count half, and "X or Y" counts as one requirement.
+The explanation is built from those facts, so it is deterministic and testable. Weights come from
+a labelled evaluation set (`ai-service/eval`): the blend beats either signal alone.
+
+**Alternatives.** Asking an LLM to score and explain: slower, non-deterministic, and hard to evaluate.
+A cross-encoder reranker: better ranking, but still no list of missing skills.
+
+## 11. Local models through Ollama, behind a provider interface
+
+**Context.** A CV is personal data, and the project should run for free on a laptop.
+
+**Decision.** `nomic-embed-text` for embeddings and `qwen2.5:14b` for cover letters, both through
+Ollama. Code depends on small `Embedder` / `TextGenerator` protocols. Offline fakes (a hashing
+embedder, a template generator) power the tests and serve as the lexical baseline in the evaluation.
+
+**Alternatives.** A hosted API: better letters, but it costs money and sends CVs to a third party.
+It can be added later as another provider without touching the matching code.

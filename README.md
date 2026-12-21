@@ -13,7 +13,7 @@ that compares my CV with a vacancy and explains what matches and what is missing
 
 ![Application board](docs/screenshots/board.jpg)
 
-> 🚧 v0.1 covers the tracker. The AI service is next, see [Roadmap](#roadmap).
+> 🚧 v0.1 covers the tracker. The AI service is ready; wiring it into the app is next, see [Roadmap](#roadmap).
 
 ## Features
 
@@ -21,8 +21,8 @@ that compares my CV with a vacancy and explains what matches and what is missing
 - [x] Kanban board with drag and drop
 - [x] Import a vacancy by link: a queued job (Horizon + Redis) reads the page's schema.org `JobPosting` data, with SSRF protection
 - [x] Real-time updates over WebSockets (Reverb): import progress, boards in other tabs refresh themselves
-- [ ] AI matching: CV ↔ vacancy score with explanation (Python, FastAPI, pgvector)
-- [ ] Cover-letter draft (local model via Ollama or an API provider)
+- [x] AI service: CV ↔ vacancy score with explanation, ranking, cover letters (Python, FastAPI, pgvector, Ollama), [measured on labelled data](ai-service/eval/README.md)
+- [ ] AI features in the app: match score on vacancies, "draft a cover letter" button (Laravel ↔ Python via the queue)
 
 | Import by link | Vacancy with status history |
 | --- | --- |
@@ -60,10 +60,12 @@ Where things live:
 | `app/Http` | Thin controllers, Form Requests, API Resources |
 | `resources/js/pages` | Inertia pages (Vue 3 + TypeScript) |
 | `tests/Feature`, `tests/Unit` | Pest tests, run against Postgres |
+| `ai-service/` | Python AI service: matching, embeddings, cover letters ([README](ai-service/README.md)) |
 
 ## Getting started
 
-Requirements: PHP 8.4, Composer, Node 22+, Docker.
+Requirements: PHP 8.4, Composer, Node 22+, Docker, and [Ollama](https://ollama.com) with
+`nomic-embed-text` and `qwen2.5:14b` for the AI features.
 Postgres, Redis, the Horizon queue worker and the Reverb WebSocket server all run in Docker,
 so the queue works on Windows too (Horizon needs the `pcntl` extension, which Windows PHP lacks).
 
@@ -74,7 +76,7 @@ cp .env.example .env
 composer install
 npm install
 php artisan key:generate
-docker compose up -d        # Postgres (pgvector), Redis, Horizon, Reverb
+docker compose up -d        # Postgres (pgvector), Redis, Horizon, Reverb, AI service
 php artisan migrate --seed  # demo data: demo@jobpilot.test / password
 composer run dev            # app + Vite at http://localhost:8000, queue dashboard at /horizon
 ```
@@ -90,12 +92,16 @@ vendor/bin/pint --test      # PHP code style
 npm run lint                # ESLint
 npm run format:check        # Prettier
 npm run types               # vue-tsc
+
+cd ai-service
+pytest                      # AI service tests (Postgres)
+ruff check . && mypy app eval tests
 ```
 
 ## Roadmap
 
 - **v0.1** ✅ tracker: CRUD, kanban, import by URL, realtime, PHPStan ([changelog](CHANGELOG.md))
-- **v0.2** AI service: embeddings, matching, cover letters, Laravel ↔ Python integration, one-command `docker compose up`
+- **v0.2** AI: ✅ Python service (embeddings, matching, cover letters, evaluation); Laravel ↔ Python integration, one-command `docker compose up`
 
 ## License
 

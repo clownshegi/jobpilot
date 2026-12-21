@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- AI service (`ai-service/`, Python + FastAPI): vacancy embeddings in pgvector, CV ↔ vacancy match score
+  with an explanation of covered and missing skills, ranking of vacancies for a CV, cover-letter drafts
+  via Ollama. Runs in Docker Compose; tested with pytest, Ruff and mypy in CI.
+- Evaluation of match quality on 72 labelled CV/vacancy pairs (`python -m eval.evaluate`).
+
 ## [0.1.0] - 2026-12-21
 
 First release: the tracker part of JobPilot.
@@ -19,4 +28,5 @@ First release: the tracker part of JobPilot.
 - Docker Compose for Postgres (pgvector), Redis, Horizon and Reverb; demo seed data.
 - CI on GitHub Actions: Pint, PHPStan (level 8), ESLint, Prettier, vue-tsc and Pest on Postgres.
 
+[Unreleased]: https://github.com/clownshegi/jobpilot/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/clownshegi/jobpilot/releases/tag/v0.1.0
