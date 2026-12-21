@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Match scoring infers languages from a CV's frameworks: a CV that says "Laravel" now covers a PHP
+  requirement instead of being told PHP is missing.
+
 ## [0.3.0] - 2026-12-21
 
 Hosted AI APIs, your own API key for cover letters, and a dashboard that shows how the search is going.

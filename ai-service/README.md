@@ -70,6 +70,8 @@ score = 0.6 × semantic + 0.4 × skill coverage
   - Skills under "Nice to have" count half.
   - "PostgreSQL or MySQL" is satisfied by either skill.
   - Perks such as "English lessons" are ignored.
+  - A CV's frameworks imply their languages: Laravel covers a PHP requirement, Angular covers TypeScript
+    and JavaScript. This only works one way, so a vacancy asking for Laravel is not satisfied by "PHP".
 
 The weights and the rescaling range come from [eval/](eval/README.md), a labelled set of 72 CV/vacancy
 pairs. The blend ranks better than either signal alone: NDCG@5 0.95, against 0.87 for embeddings only.
