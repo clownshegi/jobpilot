@@ -96,7 +96,7 @@ const destroy = () => {
                 <section class="space-y-2">
                     <h2 class="font-medium">Description</h2>
                     <p v-if="vacancy.description" class="whitespace-pre-line text-sm leading-relaxed">{{ vacancy.description }}</p>
-                    <p v-else class="text-sm text-muted-foreground">No description yet. Paste it on the edit page to use AI matching later.</p>
+                    <p v-else class="text-sm text-muted-foreground">No description yet. Paste it on the edit page for an accurate match score.</p>
                 </section>
             </div>
 

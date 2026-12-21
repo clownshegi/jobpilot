@@ -8,7 +8,11 @@ const features = [
     { icon: KanbanSquare, title: 'Kanban pipeline', text: 'Drag applications from wishlist to offer. Every status change is kept in the history.' },
     { icon: Link2, title: 'Import by link', text: 'Paste a vacancy URL and a background job reads the title, company, salary and description.' },
     { icon: Radio, title: 'Live updates', text: 'Import progress and board changes arrive over websockets, no page reloads.' },
-    { icon: Sparkles, title: 'AI matching (next)', text: 'A Python service scores how well a vacancy fits your CV and drafts a cover letter.' },
+    {
+        icon: Sparkles,
+        title: 'AI matching',
+        text: 'A Python service scores how well a vacancy fits your CV, lists missing skills and drafts a cover letter.',
+    },
 ];
 </script>
 
@@ -42,8 +46,8 @@ const features = [
         <main class="mx-auto max-w-5xl px-6 pb-16 pt-12 lg:pt-20">
             <h1 class="max-w-2xl text-4xl font-semibold tracking-tight lg:text-5xl">Your job search, on autopilot.</h1>
             <p class="mt-4 max-w-2xl text-lg text-muted-foreground">
-                Track every vacancy and application in one place instead of a spreadsheet: a kanban board, import by link and, soon, AI matching
-                against your CV.
+                Track every vacancy and application in one place instead of a spreadsheet: a kanban board, import by link and AI matching against your
+                CV, with cover letters written by a local model.
             </p>
 
             <div class="mt-12 grid gap-4 sm:grid-cols-2">

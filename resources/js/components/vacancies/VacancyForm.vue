@@ -107,12 +107,7 @@ const submit = () => form.submit(props.method, props.action);
 
         <div class="grid gap-2">
             <Label for="description">Description</Label>
-            <Textarea
-                id="description"
-                v-model="form.description"
-                rows="8"
-                placeholder="Paste the vacancy text — it will be used for AI matching later."
-            />
+            <Textarea id="description" v-model="form.description" rows="8" placeholder="Paste the vacancy text: it is matched against your CV." />
             <InputError :message="form.errors.description" />
         </div>
 
