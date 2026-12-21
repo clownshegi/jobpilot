@@ -122,3 +122,25 @@ embedder, a template generator) power the tests and serve as the lexical baselin
 
 **Alternatives.** A hosted API: better letters, but it costs money and sends CVs to a third party.
 It can be added later as another provider without touching the matching code.
+
+## 12. Laravel calls the AI service from queued jobs, triggered by a model observer
+
+**Context.** Scoring takes about a second and a cover letter up to a minute on a laptop. Vacancies
+are created in several places: the form, import by link, the seeder.
+
+**Decision.**
+- A `VacancyObserver` queues a `MatchVacancy` job whenever a vacancy is created or its title,
+  company or description changes, whichever code path did it. Saving a CV re-queues every vacancy of that user.
+- Jobs run on their own `ai` queue with a single Horizon worker. A local model serves one request
+  at a time anyway, and a slow letter must not hold up imports.
+- `MatchVacancy` is unique per vacancy, so rapid edits cost one call.
+- Results are stored in Laravel tables (`vacancy_matches`, `cover_letters`), so pages can sort and
+  filter by score without calling Python. Reverb pushes each result to the open page.
+- The jobs retry with backoff. If they still fail, the user sees "not scored" instead of a spinner that never stops.
+
+**Alternatives.**
+- Calling the service during the web request: a page would hang for up to a minute, and an outage
+  would break saving a vacancy.
+- Calling it from the browser: this would expose the service token.
+- Reading scores from the Python side on every page view: the service would become a hard
+  dependency of every list.

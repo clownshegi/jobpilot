@@ -11,6 +11,11 @@ All notable changes to this project are documented here. The format follows
   with an explanation of covered and missing skills, ranking of vacancies for a CV, cover-letter drafts
   via Ollama. Runs in Docker Compose; tested with pytest, Ruff and mypy in CI.
 - Evaluation of match quality on 72 labelled CV/vacancy pairs (`python -m eval.evaluate`).
+- CV page in Settings. Saving it scores every vacancy against the CV in the background.
+- Match score on the vacancy list, board and vacancy page, with covered and missing skills; sort by best match.
+- Cover-letter drafts on the vacancy page in English, Czech, German, Polish or Ukrainian.
+- Scores and letters are computed by queued jobs on a separate `ai` queue and arrive over WebSockets.
+- Demo data now includes a CV and realistic vacancy descriptions.
 
 ## [0.1.0] - 2026-12-21
 
