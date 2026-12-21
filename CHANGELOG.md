@@ -3,7 +3,9 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-21
+
+AI matching: a Python service scores vacancies against your CV and drafts cover letters.
 
 ### Added
 
@@ -16,6 +18,7 @@ All notable changes to this project are documented here. The format follows
 - Cover-letter drafts on the vacancy page in English, Czech, German, Polish or Ukrainian.
 - Scores and letters are computed by queued jobs on a separate `ai` queue and arrive over WebSockets.
 - Demo data now includes a CV and realistic vacancy descriptions.
+- README: architecture diagrams and a demo GIF.
 
 ## [0.1.0] - 2026-12-21
 
@@ -33,5 +36,5 @@ First release: the tracker part of JobPilot.
 - Docker Compose for Postgres (pgvector), Redis, Horizon and Reverb; demo seed data.
 - CI on GitHub Actions: Pint, PHPStan (level 8), ESLint, Prettier, vue-tsc and Pest on Postgres.
 
-[Unreleased]: https://github.com/clownshegi/jobpilot/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/clownshegi/jobpilot/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/clownshegi/jobpilot/releases/tag/v0.1.0
