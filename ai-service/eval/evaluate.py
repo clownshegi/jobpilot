@@ -201,7 +201,7 @@ async def main() -> None:
     text = report(embedder.model, pairs, settings)
     print(text)
     if args.write:
-        (HERE / "RESULTS.md").write_text(text, encoding="utf-8")
+        (HERE / "RESULTS.md").write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
