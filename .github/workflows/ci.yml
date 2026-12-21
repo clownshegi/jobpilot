@@ -161,8 +161,15 @@ jobs:
         run: pytest
 
   docker:
-    name: Production image
-    runs-on: ubuntu-latest
+    name: Production images (${{ matrix.arch }})
+    # Both architectures: many inexpensive servers are ARM.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86, runner: ubuntu-latest }
+          - { arch: arm, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -172,6 +179,12 @@ jobs:
           --build-arg VITE_REVERB_APP_KEY=ci
           --build-arg VITE_REVERB_HOST=localhost
           --tag jobpilot-app .
+
+      - name: Build the AI service
+        run: docker build --tag jobpilot-ai ai-service
+
+      - name: AI service imports
+        run: docker run --rm jobpilot-ai python -c "import app.main"
 
       - name: Boots and serves PHP
         run: |

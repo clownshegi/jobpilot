@@ -8,7 +8,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - Production setup: one Docker image (FrankenPHP) for the web server, Horizon, Reverb and the scheduler,
-  `docker-compose.prod.yml` with automatic HTTPS, and a deployment guide (`docs/deploy.md`).
+  `docker-compose.prod.yml` with automatic HTTPS, a server setup script and a deployment guide
+  (`docs/deploy.md`). Runs on x86 and ARM.
 - Public demo mode (`DEMO_MODE`): "Try the demo" creates a temporary account with sample data instead of
   sign-up. Accounts are deleted after a day, and each gets a few cover letters.
 

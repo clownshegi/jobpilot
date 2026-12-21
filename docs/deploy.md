@@ -5,14 +5,16 @@ Postgres and Redis. FrankenPHP gets a Let's Encrypt certificate by itself.
 
 ## What you need
 
-- A VPS with 2 vCPU and 4 GB RAM (Ubuntu or Debian), Docker and the Compose plugin installed.
+- An Ubuntu server with 4 GB RAM or more, x86 or ARM. CI builds the images for both.
 - A domain or subdomain with an `A` record pointing to the server. Ports 80 and 443 open.
+  Without a domain, `<server IP with dashes>.sslip.io` works too, e.g. `203-0-113-7.sslip.io`.
 - For cover letters, an API key of a hosted model (see below). Embeddings run on the server itself.
 
 ## Steps
 
 ```bash
 git clone https://github.com/clownshegi/jobpilot.git && cd jobpilot
+sudo sh docker/production/setup-server.sh   # Docker, swap for the build, web ports
 cp .env.production.example .env.production
 ```
 
@@ -47,6 +49,18 @@ docker compose -f docker-compose.prod.yml --env-file .env.production up -d --bui
 
 The first start builds the images, downloads the embedding model and runs the migrations.
 Open `https://<your domain>`. "Try the demo" creates a temporary account with sample data.
+
+## Free hosting on Oracle Cloud
+
+Oracle's [Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) tier includes
+an ARM server (as of December 2026: 2 OCPUs and 12 GB RAM in total). When creating the instance:
+
+- Image: Ubuntu 24.04. Shape: `VM.Standard.A1.Flex` with 1 OCPU and 6 GB RAM. Oracle may reclaim
+  instances that use under 20% of their CPU, network and memory for a week, so a smaller one is safer.
+- Assign a public IPv4 address and add your SSH public key.
+- In the subnet's security list, allow ingress from `0.0.0.0/0` to TCP 80, TCP 443 and UDP 443.
+  The setup script opens the same ports in the server's own firewall, which Oracle's images close.
+- "Out of host capacity" means no free ARM servers right now: try another availability domain or later.
 
 ## Day to day
 
