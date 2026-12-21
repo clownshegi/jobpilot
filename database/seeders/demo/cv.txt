@@ -1,0 +1,23 @@
+Demo User, Backend Developer (PHP / Laravel)
+
+Summary
+Backend developer with 4 years of experience building web applications with PHP and Laravel.
+I like clean, tested code and owning a feature from the database schema to the UI.
+
+Experience
+Backend Developer, Copperleaf Studio (2023 – now)
+- Built a multi-tenant booking platform on Laravel 11 and PostgreSQL serving 40k users.
+- Moved slow reports to Redis queues with Horizon; page load fell from 6 s to 400 ms.
+- Wrote REST APIs consumed by a Vue 3 + TypeScript frontend; covered them with Pest tests.
+- Set up Docker for local development and GitHub Actions CI with PHPStan.
+
+PHP Developer, Northwind Software (2021 – 2023)
+- Maintained a Symfony/Laravel e-commerce backend with MySQL.
+- Integrated payment providers and wrote webhooks with retries.
+
+Skills
+PHP 8, Laravel, PostgreSQL, MySQL, Redis, REST APIs, Vue.js, TypeScript, Docker, Git, GitHub Actions, Pest, PHPUnit.
+Basic Python for scripts.
+
+Languages
+English (B2), Ukrainian (native).

@@ -20,7 +20,12 @@ class DatabaseSeeder extends Seeder
         $user = User::factory()->create([
             'name' => 'Demo User',
             'email' => 'demo@jobpilot.test',
+            // With a CV every vacancy below is queued for a match score (needs Horizon and the AI service).
+            'cv' => file_get_contents(__DIR__.'/demo/cv.txt'),
         ]);
+
+        /** @var array<string, string> $descriptions */
+        $descriptions = require __DIR__.'/demo/descriptions.php';
 
         $vacancies = [
             ['Middle Laravel Developer', 'Northwind Software', 'Kyiv', 'remote', 2500, 3500, 'USD', 'djinni', 'applied'],
@@ -46,7 +51,7 @@ class DatabaseSeeder extends Seeder
                 'salary_currency' => $currency,
                 'source' => $source,
                 'url' => null,
-                'description' => "We are looking for a {$title} to join {$company}.",
+                'description' => $descriptions[$title],
                 'status' => ApplicationStatus::Wishlist->value,
             ]);
 
