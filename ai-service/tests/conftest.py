@@ -29,7 +29,8 @@ def settings() -> Settings:
         database_url=DATABASE_URL,
         db_schema=TEST_SCHEMA,
         api_token=TOKEN,
-        provider="fake",
+        embedding_provider="fake",
+        generation_provider="fake",
         embedding_dimensions=256,
         _env_file=None,
     )

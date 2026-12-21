@@ -62,7 +62,8 @@ async def health(request: Request, service: Service, response: Response) -> Heal
     return Health(
         status="ok" if database else "degraded",
         database=database,
-        provider=get_settings(request).provider,
+        embedding_provider=get_settings(request).embedding_provider,
+        generation_provider=get_settings(request).generation_provider,
         embedding_model=service.embedder.model,
         generation_model=service.generator.model,
     )

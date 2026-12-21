@@ -77,6 +77,7 @@ class CoverLetterResponse(BaseModel):
 class Health(BaseModel):
     status: Literal["ok", "degraded"]
     database: bool
-    provider: str
+    embedding_provider: str
+    generation_provider: str
     embedding_model: str
     generation_model: str

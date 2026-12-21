@@ -1,9 +1,9 @@
 import re
-from collections.abc import Mapping
 
 import httpx
 
 from app.providers.base import EmbeddingKind, ProviderError
+from app.providers.http import check_vectors, post_json
 
 # nomic-embed-text was trained with task prefixes and scores noticeably worse without them.
 _NOMIC_PREFIXES: dict[EmbeddingKind, str] = {"document": "search_document: ", "query": "search_query: "}
@@ -24,16 +24,8 @@ class OllamaEmbedder:
             "input": [prefix + text[:_MAX_INPUT_CHARS] for text in texts],
             "options": {"num_ctx": 8192},
         }
-        data = await _post(self._http, "/api/embed", payload)
-
-        embeddings = data.get("embeddings")
-        if not isinstance(embeddings, list) or len(embeddings) != len(texts):
-            raise ProviderError("Ollama returned an unexpected embeddings payload.")
-        if any(len(vector) != self.dimensions for vector in embeddings):
-            raise ProviderError(
-                f"{self.model} returned vectors of the wrong size; expected {self.dimensions} dimensions."
-            )
-        return [[float(value) for value in vector] for vector in embeddings]
+        data = await post_json(self._http, "/api/embed", payload, "Ollama")
+        return check_vectors(data.get("embeddings"), len(texts), self.dimensions, self.model)
 
 
 class OllamaGenerator:
@@ -48,7 +40,7 @@ class OllamaGenerator:
             "stream": False,
             "options": {"temperature": 0.6},
         }
-        data = await _post(self._http, "/api/chat", payload)
+        data = await post_json(self._http, "/api/chat", payload, "Ollama")
 
         message = data.get("message")
         content = message.get("content") if isinstance(message, dict) else None
@@ -56,18 +48,3 @@ class OllamaGenerator:
             raise ProviderError("Ollama returned an empty answer.")
         # Reasoning models may inline their chain of thought; the caller only wants the answer.
         return _THINK_BLOCK.sub("", content).strip()
-
-
-async def _post(http: httpx.AsyncClient, path: str, payload: Mapping[str, object]) -> dict[str, object]:
-    try:
-        response = await http.post(path, json=payload)
-    except httpx.HTTPError as exception:
-        raise ProviderError(f"Ollama is unreachable: {exception}") from exception
-
-    if response.status_code != 200:
-        raise ProviderError(f"Ollama error {response.status_code}: {response.text[:200]}")
-
-    data = response.json()
-    if not isinstance(data, dict):
-        raise ProviderError("Ollama returned an unexpected payload.")
-    return data
