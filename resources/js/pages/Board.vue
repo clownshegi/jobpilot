@@ -3,6 +3,7 @@ import BoardCard from '@/components/board/BoardCard.vue';
 import { Button } from '@/components/ui/button';
 import ImportVacancyDialog from '@/components/vacancies/ImportVacancyDialog.vue';
 import { useBoard } from '@/composables/useBoard';
+import { useLiveMatches } from '@/composables/useLiveMatches';
 import { useUserEvent } from '@/composables/useUserEvent';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusClasses } from '@/lib/format';
@@ -24,6 +25,8 @@ const { columns, onDragEnd } = useBoard(toRef(props, 'columns'));
 
 // Another tab (or an import finishing in the queue) changed the board: refetch the columns.
 useUserEvent('board.changed', () => router.reload({ only: ['columns'] }));
+
+const { matchOf } = useLiveMatches();
 </script>
 
 <template>
@@ -62,6 +65,7 @@ useUserEvent('board.changed', () => router.reload({ only: ['columns'] }));
                             :key="application.id"
                             :data-id="application.id"
                             :application="application"
+                            :match="matchOf(application.vacancy!)"
                         />
                     </VueDraggable>
                 </section>

@@ -48,6 +48,37 @@ export interface Vacancy {
     created_at: string;
     company?: Company;
     application?: JobApplication;
+    match?: VacancyMatch | null;
+}
+
+export type AiStatus = 'pending' | 'done' | 'failed';
+
+export interface VacancyMatch {
+    vacancy_id: number;
+    status: AiStatus;
+    score: number | null;
+    verdict: 'strong' | 'partial' | 'weak' | null;
+    verdict_label: string | null;
+    skills: {
+        matched_required: string[];
+        missing_required: string[];
+        matched_optional: string[];
+        missing_optional: string[];
+    } | null;
+    explanation: string[];
+    message: string | null;
+    updated_at: string | null;
+}
+
+export interface CoverLetter {
+    id: number;
+    vacancy_id: number;
+    status: AiStatus;
+    language: string;
+    body: string | null;
+    model: string | null;
+    message: string | null;
+    created_at: string;
 }
 
 export interface VacancyImport {

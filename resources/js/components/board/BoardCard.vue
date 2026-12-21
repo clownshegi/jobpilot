@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import MatchBadge from '@/components/ai/MatchBadge.vue';
 import { formatSalary } from '@/lib/format';
-import type { JobApplication } from '@/types/models';
+import type { JobApplication, VacancyMatch } from '@/types/models';
 import { Link } from '@inertiajs/vue3';
 import { MapPin } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const props = defineProps<{
     application: JobApplication;
+    match?: VacancyMatch | null;
 }>();
 
 const vacancy = computed(() => props.application.vacancy!);
@@ -25,5 +27,6 @@ const salary = computed(() => formatSalary(vacancy.value));
             </span>
             <span v-if="salary">{{ salary }}</span>
         </div>
+        <MatchBadge v-if="match" :match="match" class="mt-2" />
     </article>
 </template>

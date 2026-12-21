@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MatchBadge from '@/components/ai/MatchBadge.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import ImportVacancyDialog from '@/components/vacancies/ImportVacancyDialog.vue';
+import { useLiveMatches } from '@/composables/useLiveMatches';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate, formatSalary } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
@@ -17,13 +19,17 @@ import { reactive } from 'vue';
 
 const props = defineProps<{
     vacancies: Paginated<Vacancy>;
-    filters: { search: string; status: string };
+    filters: { search: string; status: string; sort: string };
     statuses: Option[];
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Vacancies', href: '/vacancies' }];
 
 const filters = reactive({ ...props.filters });
+
+const { matchOf } = useLiveMatches();
+
+const sortOptions: Option[] = [{ value: 'match', label: 'Best match first' }];
 
 watchDebounced(
     filters,
@@ -53,6 +59,7 @@ watchDebounced(
                     <Input v-model="filters.search" placeholder="Search by position or company" class="pl-9" aria-label="Search" />
                 </div>
                 <NativeSelect v-model="filters.status" :options="statuses" placeholder="All statuses" class="sm:w-48" aria-label="Status" />
+                <NativeSelect v-model="filters.sort" :options="sortOptions" placeholder="Newest first" class="sm:w-48" aria-label="Sort" />
             </div>
 
             <div v-if="vacancies.data.length === 0" class="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
@@ -64,6 +71,7 @@ watchDebounced(
                     <thead class="border-b bg-muted/50 text-left text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3 font-medium">Position</th>
+                            <th class="px-4 py-3 font-medium">Match</th>
                             <th class="px-4 py-3 font-medium">Status</th>
                             <th class="hidden px-4 py-3 font-medium md:table-cell">Location</th>
                             <th class="hidden px-4 py-3 font-medium lg:table-cell">Salary</th>
@@ -77,6 +85,9 @@ watchDebounced(
                                     vacancy.title
                                 }}</Link>
                                 <div class="text-muted-foreground">{{ vacancy.company?.name }}</div>
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-3">
+                                <MatchBadge :match="matchOf(vacancy)" compact />
                             </td>
                             <td class="px-4 py-3">
                                 <StatusBadge

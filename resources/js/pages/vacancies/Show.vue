@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import CoverLetterPanel from '@/components/ai/CoverLetterPanel.vue';
+import MatchPanel from '@/components/ai/MatchPanel.vue';
 import InputError from '@/components/InputError.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useLiveMatches } from '@/composables/useLiveMatches';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate, formatSalary } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
-import type { JobApplication, Option, Vacancy } from '@/types/models';
+import type { CoverLetter, JobApplication, Option, Vacancy } from '@/types/models';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ExternalLink, Pencil, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -17,7 +20,13 @@ const props = defineProps<{
     vacancy: Vacancy;
     application: JobApplication;
     statuses: Option[];
+    coverLetter: CoverLetter | null;
+    hasCv: boolean;
+    languages: Option[];
 }>();
+
+const { matchOf } = useLiveMatches();
+const match = computed(() => matchOf(props.vacancy));
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Vacancies', href: '/vacancies' },
@@ -59,7 +68,7 @@ const destroy = () => {
     <Head :title="vacancy.title" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="grid gap-6 p-4 lg:grid-cols-[1fr_20rem]">
+        <div class="grid gap-6 p-4 lg:grid-cols-[1fr_22rem]">
             <div class="min-w-0 space-y-6">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="space-y-1">
@@ -92,6 +101,8 @@ const destroy = () => {
             </div>
 
             <aside class="space-y-6">
+                <MatchPanel :match="match" :has-cv="hasCv" :has-description="Boolean(vacancy.description)" />
+
                 <section class="space-y-3 rounded-xl border p-4">
                     <div class="flex items-center justify-between">
                         <h2 class="font-medium">Application</h2>
@@ -111,6 +122,8 @@ const destroy = () => {
                         </div>
                     </form>
                 </section>
+
+                <CoverLetterPanel :vacancy-id="vacancy.id" :letter="coverLetter" :has-cv="hasCv" :languages="languages" />
 
                 <section v-if="application.status_changes?.length" class="space-y-3 rounded-xl border p-4">
                     <h2 class="font-medium">History</h2>

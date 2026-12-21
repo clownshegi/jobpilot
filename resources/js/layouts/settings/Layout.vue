@@ -11,6 +11,10 @@ const sidebarNavItems: NavItem[] = [
         href: '/settings/profile',
     },
     {
+        title: 'CV',
+        href: '/settings/cv',
+    },
+    {
         title: 'Password',
         href: '/settings/password',
     },
