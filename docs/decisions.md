@@ -164,3 +164,24 @@ are created in several places: the form, import by link, the seeder.
 **Alternatives.** LiteLLM: one more dependency and abstraction for three providers. Official SDKs: three
 client styles and harder to fake in tests.
 
+## 14. Users bring their own API key for cover letters
+
+**Context.** The server-wide provider (decision 13) suits whoever runs JobPilot. On a shared
+instance, each user may want their own model and to pay for it themselves.
+
+**Decision.**
+- Letters only. Embeddings stay server-wide: vectors from different models can't be compared,
+  and scores are calibrated per model.
+- Laravel stores the key in its own `ai_settings` table, encrypted with `APP_KEY`. The `users` row
+  is shared with every page, so the key does not live there.
+- The browser only ever sees the key's last four characters.
+- The key travels with each `/v1/cover-letter` request. The Python service keeps no keys, and its
+  validation errors don't echo request bodies.
+- The user-supplied API address goes through the same SSRF guard as vacancy import (public https
+  hosts only), because the AI service makes the call from inside our network.
+- Switching back to JobPilot's model deletes the key.
+
+**Alternatives.**
+- Keys stored in the Python service: a second place holding secrets, and it doesn't know users.
+- Keys kept only in the browser: letters are written by a queued job, not by the browser.
+

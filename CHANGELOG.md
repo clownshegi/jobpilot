@@ -10,6 +10,9 @@ All notable changes to this project are documented here. The format follows
 - Hosted AI APIs as an alternative to local models: any OpenAI-compatible API (OpenAI, OpenRouter, Groq,
   gateways, LM Studio) for embeddings and letters, Anthropic Claude for letters. Chosen separately with
   `AI_EMBEDDING_PROVIDER` / `AI_GENERATION_PROVIDER`; keys live in `ai-service/.env`.
+- Settings → AI: users can have cover letters written with their own OpenAI-compatible or Anthropic API key.
+  The key is encrypted at rest, never sent back to the browser, and the API address must be a public https URL.
+- A failed letter shows the provider's reason (invalid key, unknown model) instead of a generic error.
 - `python -m eval.evaluate --calibrate` suggests score settings for a new embedding model.
 - Mailpit catches local email (sign-up verification) at http://localhost:8025.
 

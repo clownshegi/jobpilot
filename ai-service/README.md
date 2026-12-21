@@ -24,7 +24,7 @@ Interactive docs are at `http://localhost:8100/docs`. Every `/v1` route needs `A
 | `DELETE` | `/v1/vacancies/{id}/embedding` | Forget a deleted vacancy |
 | `POST` | `/v1/match` | Score a CV against a vacancy and explain the score |
 | `POST` | `/v1/rank` | Order the given vacancy ids by similarity to a CV (pgvector HNSW index) |
-| `POST` | `/v1/cover-letter` | Draft a cover letter |
+| `POST` | `/v1/cover-letter` | Draft a cover letter; an optional `generator` (provider, model, API key) uses the user's own key |
 
 ```bash
 curl -s localhost:8100/v1/match \
