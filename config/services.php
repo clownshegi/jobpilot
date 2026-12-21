@@ -28,6 +28,14 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // JobPilot's Python AI service (ai-service/): matching and cover letters.
+    'ai' => [
+        'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:8100'),
+        'token' => env('AI_SERVICE_TOKEN'),
+        // Cover letters come from a local LLM and can take a while on a laptop.
+        'timeout' => (int) env('AI_SERVICE_TIMEOUT', 240),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

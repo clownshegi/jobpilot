@@ -15,7 +15,7 @@ class BoardController extends Controller
     public function __invoke(Request $request, #[CurrentUser] User $user): Response
     {
         $applications = $user->jobApplications()
-            ->with('vacancy.company')
+            ->with(['vacancy.company', 'vacancy.match'])
             ->orderBy('position')
             ->orderBy('job_applications.id')
             ->get()

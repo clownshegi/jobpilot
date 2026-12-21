@@ -24,6 +24,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'cv',
     ];
 
     /**
@@ -34,6 +35,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        // The user is shared with every Inertia page; the CV is only sent where it is needed.
+        'cv',
     ];
 
     /**

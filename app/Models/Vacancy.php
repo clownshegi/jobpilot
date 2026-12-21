@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Enums\WorkMode;
+use App\Observers\VacancyObserver;
 use Database\Factories\VacancyFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -15,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read User $user
  * @property-read Company $company
  */
+#[ObservedBy(VacancyObserver::class)]
 class Vacancy extends Model
 {
     /** @use HasFactory<VacancyFactory> */
@@ -64,5 +68,39 @@ class Vacancy extends Model
     public function application(): HasOne
     {
         return $this->hasOne(JobApplication::class);
+    }
+
+    /**
+     * @return HasOne<VacancyMatch, $this>
+     */
+    public function match(): HasOne
+    {
+        return $this->hasOne(VacancyMatch::class);
+    }
+
+    /**
+     * @return HasMany<CoverLetter, $this>
+     */
+    public function coverLetters(): HasMany
+    {
+        return $this->hasMany(CoverLetter::class);
+    }
+
+    /**
+     * @return HasOne<CoverLetter, $this>
+     */
+    public function latestCoverLetter(): HasOne
+    {
+        return $this->hasOne(CoverLetter::class)->latestOfMany();
+    }
+
+    /**
+     * What the AI service reads. Changing any of these makes the match score stale.
+     *
+     * @return list<string>
+     */
+    public static function matchedAttributes(): array
+    {
+        return ['title', 'company_id', 'description'];
     }
 }

@@ -30,7 +30,16 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'cv' => null,
         ];
+    }
+
+    /**
+     * A user who has pasted a CV, so their vacancies get match scores.
+     */
+    public function withCv(string $cv = "Laravel developer, 3 years of experience.\nSkills: PHP, Laravel, PostgreSQL, Redis, Docker, Vue."): static
+    {
+        return $this->state(fn (array $attributes) => ['cv' => $cv]);
     }
 
     /**

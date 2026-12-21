@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Ai\AiClient;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
@@ -13,7 +14,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(AiClient::class, fn () => new AiClient(
+            url: (string) config('services.ai.url'),
+            token: config('services.ai.token'),
+            timeout: (int) config('services.ai.timeout'),
+        ));
     }
 
     /**

@@ -31,6 +31,7 @@ class VacancyResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'company' => CompanyResource::make($this->whenLoaded('company')),
             'application' => JobApplicationResource::make($this->whenLoaded('application')),
+            'match' => VacancyMatchResource::make($this->whenLoaded('match')),
         ];
     }
 }

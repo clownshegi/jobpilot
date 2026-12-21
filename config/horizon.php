@@ -210,6 +210,19 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+
+        // Calls to the AI service. One worker: a local model handles one request at a time anyway,
+        // and a long cover letter must not hold up imports on the default queue.
+        'supervisor-ai' => [
+            'connection' => 'redis',
+            'queue' => ['ai'],
+            'balance' => 'simple',
+            'maxProcesses' => 1,
+            'memory' => 128,
+            'tries' => 1,
+            'timeout' => 310,
+            'nice' => 0,
+        ],
     ],
 
     'environments' => [

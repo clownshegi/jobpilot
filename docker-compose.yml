@@ -43,6 +43,8 @@ services:
       DB_HOST: pgsql
       REDIS_HOST: redis
       REVERB_HOST: reverb
+      AI_SERVICE_URL: http://ai:8100
+      AI_SERVICE_TOKEN: "${AI_SERVICE_TOKEN:-jobpilot-local-token}"
     depends_on:
       pgsql:
         condition: service_healthy
