@@ -28,7 +28,7 @@ import numpy as np
 
 from app.config import EmbeddingProvider, Settings
 from app.matching.scorer import ScoringConfig, cosine_similarity, score_match
-from app.matching.skills import VacancySkills, extract_skills, extract_vacancy_skills
+from app.matching.skills import VacancySkills, extract_cv_skills, extract_vacancy_skills
 from app.providers.base import Embedder
 from app.providers.factory import build_embedder
 from app.schemas import Vacancy
@@ -71,7 +71,7 @@ async def build_pairs(embedder: Embedder) -> list[Pair]:
             vacancy=vacancy_id,
             label=labels[cv_id],
             similarity=cosine_similarity(cv_vectors[cv_id], vector),
-            cv_skills=extract_skills(cv_text),
+            cv_skills=extract_cv_skills(cv_text),
             vacancy_skills=extract_vacancy_skills(vacancy.as_text()),
         )
         for (vacancy_id, labels, vacancy), vector in zip(vacancies, vacancy_vectors, strict=True)

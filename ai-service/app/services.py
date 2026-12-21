@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.matching.scorer import MatchResult, ScoringConfig, cosine_similarity, score_match
-from app.matching.skills import extract_skills, extract_vacancy_skills
+from app.matching.skills import extract_cv_skills, extract_vacancy_skills
 from app.prompts import COVER_LETTER_PROMPT, COVER_LETTER_SYSTEM
 from app.providers.base import Embedder, TextGenerator
 from app.repository import Neighbour, VacancyEmbeddings
@@ -56,7 +56,7 @@ class MatchingService:
 
         return score_match(
             cosine_similarity(cv_embedding, vacancy_embedding),
-            extract_skills(cv),
+            extract_cv_skills(cv),
             extract_vacancy_skills(vacancy.as_text()),
             self.scoring,
         )

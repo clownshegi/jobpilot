@@ -64,6 +64,25 @@ SKILLS: dict[str, tuple[str, ...]] = {
     "English": ("english",),
 }
 
+# Experience with the key implies the values: a Laravel developer writes PHP, a Postgres user writes SQL.
+# Only used for the CV. A vacancy asking for Laravel does not mean any PHP framework will do.
+IMPLIES: dict[str, tuple[str, ...]] = {
+    "Laravel": ("PHP",),
+    "Symfony": ("PHP",),
+    "Django": ("Python",),
+    "FastAPI": ("Python",),
+    "Flask": ("Python",),
+    "TypeScript": ("JavaScript",),
+    "Vue": ("JavaScript",),
+    "React": ("JavaScript",),
+    "Angular": ("TypeScript",),
+    "Node.js": ("JavaScript",),
+    "PostgreSQL": ("SQL",),
+    "MySQL": ("SQL",),
+    "Kubernetes": ("Docker",),
+    "RAG": ("LLM",),
+}
+
 _ALIAS_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     # Lookarounds instead of \b: "c#", ".net" and "node.js" work, and "java" does not match "javascript".
     (name, re.compile(r"(?<![\w+#.])" + re.escape(alias) + r"(?![\w+#]|\.\w)"))
@@ -84,6 +103,18 @@ _OPTIONAL_INLINE = re.compile(r"\b(?:is a plus|would be a plus|nice to have|a bo
 def extract_skills(text: str) -> set[str]:
     lowered = text.lower()
     return {name for name, pattern in _ALIAS_PATTERNS if pattern.search(lowered)}
+
+
+def extract_cv_skills(text: str) -> set[str]:
+    """Skills named in a CV plus the ones they imply (Laravel -> PHP, Angular -> TypeScript -> JavaScript)."""
+    skills = extract_skills(text)
+    pending = list(skills)
+    while pending:
+        for implied in IMPLIES.get(pending.pop(), ()):
+            if implied not in skills:
+                skills.add(implied)
+                pending.append(implied)
+    return skills
 
 
 SkillGroup = frozenset[str]

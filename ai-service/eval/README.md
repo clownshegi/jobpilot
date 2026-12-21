@@ -25,6 +25,11 @@ Latest run: [RESULTS.md](RESULTS.md).
   against 0.87 for nomic-embed-text, because job texts share a lot of exact vocabulary.
   The gap should grow with real CVs, which describe the same skills in different words.
 
+- **Implied skills fix explanations more than rankings.** Before, a CV saying "Laravel" but never
+  "PHP" was told it lacked PHP. Inferring languages from frameworks fixed that, and the metrics barely
+  moved (NDCG@5 0.953 → 0.950, Spearman 0.701 → 0.706, verdicts unchanged). The labelled CVs name
+  their languages explicitly, so this set cannot show the gain; real, terser CVs should.
+
 ## Limits
 
 - 72 pairs labelled by one person, and the weights were tuned on the same pairs: the numbers are

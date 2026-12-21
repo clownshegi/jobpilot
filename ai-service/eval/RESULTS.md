@@ -6,12 +6,12 @@
 | --- | --- | --- | --- | --- |
 | Raw cosine similarity | 0.870 | 0.928 | 0.618 | n/a |
 | Embeddings only | 0.870 | 0.924 | 0.630 | 0.889 |
-| Skills only | 0.809 | 0.916 | 0.666 | 0.847 |
-| Combined, semantic weight 0.3 | 0.940 | 0.946 | 0.688 | 0.833 |
-| Combined, semantic weight 0.4 | 0.940 | 0.946 | 0.689 | 0.861 |
-| Combined, semantic weight 0.5 | 0.964 | 0.956 | 0.699 | 0.875 |
-| Combined, semantic weight 0.6 **(current)** | 0.953 | 0.954 | 0.701 | 0.931 |
-| Combined, semantic weight 0.7 | 0.953 | 0.952 | 0.685 | 0.917 |
+| Skills only | 0.830 | 0.919 | 0.661 | 0.806 |
+| Combined, semantic weight 0.3 | 0.940 | 0.952 | 0.690 | 0.847 |
+| Combined, semantic weight 0.4 | 0.940 | 0.949 | 0.689 | 0.875 |
+| Combined, semantic weight 0.5 | 0.961 | 0.954 | 0.700 | 0.875 |
+| Combined, semantic weight 0.6 **(current)** | 0.950 | 0.954 | 0.706 | 0.931 |
+| Combined, semantic weight 0.7 | 0.950 | 0.949 | 0.692 | 0.917 |
 
 Cosine similarity of CV and vacancy by label (min / mean / max):
 

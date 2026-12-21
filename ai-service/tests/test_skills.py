@@ -1,6 +1,7 @@
 import pytest
 
-from app.matching.skills import describe, extract_skills, extract_vacancy_skills
+from app.matching.scorer import ScoringConfig, score_match
+from app.matching.skills import describe, extract_cv_skills, extract_skills, extract_vacancy_skills
 
 
 def names(groups: set[frozenset[str]]) -> list[str]:
@@ -57,3 +58,21 @@ def test_a_skill_required_anywhere_is_not_optional() -> None:
 
     assert names(skills.required) == ["Docker", "PostgreSQL"]
     assert skills.optional == set()
+
+
+def test_a_cv_implies_the_languages_behind_its_frameworks() -> None:
+    skills = extract_cv_skills("4 years with Laravel and Angular, PostgreSQL in production.")
+
+    assert {"PHP", "TypeScript", "JavaScript", "SQL"} <= skills
+    # Implication is one-way: knowing PHP says nothing about Laravel.
+    assert "Laravel" not in extract_cv_skills("PHP developer")
+
+
+def test_a_laravel_cv_covers_a_php_requirement() -> None:
+    vacancy = extract_vacancy_skills("Requirements:\n- PHP 8\n- SQL")
+    config = ScoringConfig(semantic_weight=0.6, similarity_floor=0.62, similarity_ceiling=0.8)
+
+    result = score_match(0.7, extract_cv_skills("Laravel developer, MySQL"), vacancy, config)
+
+    assert result.missing_required == []
+    assert result.matched_required == ["PHP", "SQL"]
