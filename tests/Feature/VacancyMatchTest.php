@@ -113,11 +113,20 @@ test('the client turns service errors into AiServiceException', function (Closur
 
 test('deleting a vacancy removes its embedding from the AI service', function () {
     Queue::fake();
+    $vacancy = Vacancy::factory()->for(User::factory()->withCv())->create();
+
+    $vacancy->delete();
+
+    Queue::assertPushedOn('ai', ForgetVacancyEmbedding::class, fn (ForgetVacancyEmbedding $job) => $job->vacancyId === $vacancy->id);
+});
+
+test('a vacancy that was never scored is deleted without calling the AI service', function () {
+    Queue::fake();
     $vacancy = Vacancy::factory()->create();
 
     $vacancy->delete();
 
-    Queue::assertPushed(ForgetVacancyEmbedding::class, fn (ForgetVacancyEmbedding $job) => $job->vacancyId === $vacancy->id);
+    Queue::assertNotPushed(ForgetVacancyEmbedding::class);
 });
 
 test('the vacancy page shows the match', function () {

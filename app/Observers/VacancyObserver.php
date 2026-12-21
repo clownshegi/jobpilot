@@ -29,6 +29,10 @@ class VacancyObserver implements ShouldHandleEventsAfterCommit
 
     public function deleted(Vacancy $vacancy): void
     {
-        ForgetVacancyEmbedding::dispatch($vacancy->id);
+        // Without a CV the vacancy is never sent to the AI service. A vector left behind after a CV was
+        // removed is harmless: ranking only looks at the vacancy ids Laravel passes in.
+        if (filled($vacancy->user->cv)) {
+            ForgetVacancyEmbedding::dispatch($vacancy->id);
+        }
     }
 }

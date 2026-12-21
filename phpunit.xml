@@ -28,6 +28,8 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Unresolvable on purpose: a test that forgets to fake the AI service fails locally too. -->
+        <env name="AI_SERVICE_URL" value="http://ai-service.invalid"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
     </php>
