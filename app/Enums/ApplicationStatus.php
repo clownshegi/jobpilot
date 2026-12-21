@@ -24,6 +24,21 @@ enum ApplicationStatus: string
     }
 
     /**
+     * How far along the hiring process this status is; null for Rejected, which can happen at any stage.
+     */
+    public function stage(): ?int
+    {
+        return match ($this) {
+            self::Wishlist => 0,
+            self::Applied => 1,
+            self::Screening => 2,
+            self::Interview => 3,
+            self::Offer => 4,
+            self::Rejected => null,
+        };
+    }
+
+    /**
      * @return list<array{value: string, label: string}>
      */
     public static function options(): array
