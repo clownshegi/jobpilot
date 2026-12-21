@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+Hosted AI APIs, your own API key for cover letters, and a dashboard that shows how the search is going.
+
 ### Added
 
 - Hosted AI APIs as an alternative to local models: any OpenAI-compatible API (OpenAI, OpenRouter, Groq,
@@ -14,6 +18,8 @@ All notable changes to this project are documented here. The format follows
   The key is encrypted at rest, never sent back to the browser, and the API address must be a public https URL.
 - A failed letter shows the provider's reason (invalid key, unknown model) instead of a generic error.
 - `python -m eval.evaluate --calibrate` suggests score settings for a new embedding model.
+- Dashboard: how far applications get (sent → screening → interview → offer, from the status history,
+  rejections included) and the best-matching open vacancies.
 - Mailpit catches local email (sign-up verification) at http://localhost:8025.
 
 ## [0.2.0] - 2026-12-21
@@ -49,6 +55,7 @@ First release: the tracker part of JobPilot.
 - Docker Compose for Postgres (pgvector), Redis, Horizon and Reverb; demo seed data.
 - CI on GitHub Actions: Pint, PHPStan (level 8), ESLint, Prettier, vue-tsc and Pest on Postgres.
 
-[Unreleased]: https://github.com/clownshegi/jobpilot/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/clownshegi/jobpilot/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/clownshegi/jobpilot/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/clownshegi/jobpilot/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/clownshegi/jobpilot/releases/tag/v0.1.0

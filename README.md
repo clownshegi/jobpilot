@@ -17,6 +17,7 @@ that compares my CV with a vacancy and explains what matches and what is missing
 
 - [x] Vacancies, companies, applications with status history
 - [x] Kanban board with drag and drop
+- [x] Dashboard: how far applications get (screening, interview, offer rates from the status history) and the best-matching open vacancies
 - [x] Import a vacancy by link: a queued job (Horizon + Redis) reads the page's schema.org `JobPosting` data, with SSRF protection
 - [x] Real-time updates over WebSockets (Reverb): import progress, boards in other tabs refresh themselves
 - [x] AI service: CV ↔ vacancy score with explanation, ranking, cover letters (Python, FastAPI, pgvector), [measured on labelled data](ai-service/eval/README.md)
@@ -160,8 +161,8 @@ ruff check . && mypy app eval tests
 
 - **v0.1** ✅ tracker: CRUD, kanban, import by URL, realtime, PHPStan ([changelog](CHANGELOG.md))
 - **v0.2** ✅ AI: Python service (embeddings, matching, cover letters, evaluation), match scores and cover letters in the app
-- **Next:** a held-out evaluation set from real imported vacancies, skill synonyms learned from them,
-  an optional hosted LLM provider for letters
+- **v0.3** ✅ hosted AI APIs (OpenAI-compatible, Anthropic), your own API key for letters, application funnel on the dashboard
+- **Next:** a held-out evaluation set from real imported vacancies, skill synonyms learned from them
 
 ## License
 

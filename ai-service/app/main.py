@@ -44,7 +44,7 @@ def create_app(
 
     app = FastAPI(
         title="JobPilot AI service",
-        version="0.2.0",
+        version="0.3.0",
         summary="Vacancy embeddings, CV matching and cover letters for JobPilot.",
         lifespan=lifespan,
     )
