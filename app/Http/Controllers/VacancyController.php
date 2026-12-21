@@ -85,6 +85,8 @@ class VacancyController extends Controller
             'statuses' => ApplicationStatus::options(),
             'coverLetter' => $vacancy->latestCoverLetter ? CoverLetterResource::make($vacancy->latestCoverLetter) : null,
             'hasCv' => filled($user->cv),
+            // Shown next to the letter button when the user's own API key writes the letters.
+            'letterModel' => $user->aiSettings?->usesOwnKey() ? $user->aiSettings->letter_model : null,
             'languages' => LetterLanguage::options(),
         ]);
     }

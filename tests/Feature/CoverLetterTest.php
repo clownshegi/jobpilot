@@ -4,7 +4,6 @@ use App\Actions\WriteCoverLetter;
 use App\Enums\AiStatus;
 use App\Enums\LetterLanguage;
 use App\Events\CoverLetterUpdated;
-use App\Exceptions\AiServiceException;
 use App\Jobs\GenerateCoverLetter;
 use App\Jobs\MatchVacancy;
 use App\Models\CoverLetter;
@@ -55,10 +54,10 @@ test('the job stores the draft', function () {
     Event::assertDispatched(CoverLetterUpdated::class);
 });
 
-test('a failed letter says so', function () {
+test('a letter that failed for an unknown reason says so', function () {
     $letter = vacancyWithCv()->coverLetters()->create(['language' => LetterLanguage::English]);
 
-    (new GenerateCoverLetter($letter))->failed(new AiServiceException('down'));
+    (new GenerateCoverLetter($letter))->failed(new RuntimeException('Connection reset'));
 
     expect($letter->refresh())->status->toBe(AiStatus::Failed)->message->toContain('AI service is unavailable');
 });

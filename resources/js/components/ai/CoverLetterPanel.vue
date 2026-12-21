@@ -14,6 +14,8 @@ const props = defineProps<{
     letter: CoverLetter | null;
     hasCv: boolean;
     languages: Option[];
+    /** Set when the user's own API key writes the letters. */
+    ownModel?: string | null;
 }>();
 
 const current = ref<CoverLetter | null>(props.letter);
@@ -65,6 +67,11 @@ const { copy, copied } = useClipboard({ legacy: true });
                 </Button>
             </form>
             <InputError :message="form.errors.language" />
+            <p class="text-xs text-muted-foreground">
+                <template v-if="ownModel">Written by {{ ownModel }} with your API key.</template>
+                <template v-else>Written by JobPilot's model.</template>
+                <Link :href="route('ai-settings.edit')" class="underline underline-offset-4">Change</Link>
+            </p>
         </template>
     </section>
 </template>

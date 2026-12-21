@@ -2,7 +2,9 @@
 
 namespace App\Services\Ai;
 
+use App\Enums\LetterProvider;
 use App\Exceptions\AiServiceException;
+use App\Models\AiSettings;
 use App\Models\Vacancy;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -35,12 +37,19 @@ class AiClient
     /**
      * @return array{text: string, model: string}
      */
-    public function coverLetter(string $cv, Vacancy $vacancy, string $language): array
+    public function coverLetter(string $cv, Vacancy $vacancy, string $language, ?AiSettings $settings = null): array
     {
         $data = $this->post('/v1/cover-letter', [
             'cv' => $cv,
             'vacancy' => $this->vacancyPayload($vacancy),
             'language' => $language,
+            // The user's own model and key; without it the service uses its configured model.
+            'generator' => $settings?->usesOwnKey() ? array_filter([
+                'provider' => $settings->letter_provider->value,
+                'model' => $settings->letter_model,
+                'api_key' => $settings->letter_api_key,
+                'base_url' => $settings->letter_provider === LetterProvider::OpenAi ? $settings->letter_base_url : null,
+            ]) : null,
         ]);
 
         return ['text' => (string) $data['text'], 'model' => (string) $data['model']];

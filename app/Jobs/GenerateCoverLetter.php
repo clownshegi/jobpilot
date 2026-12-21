@@ -3,9 +3,11 @@
 namespace App\Jobs;
 
 use App\Actions\WriteCoverLetter;
+use App\Exceptions\AiServiceException;
 use App\Models\CoverLetter;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Str;
 use Throwable;
 
 class GenerateCoverLetter implements ShouldQueue
@@ -34,6 +36,9 @@ class GenerateCoverLetter implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        app(WriteCoverLetter::class)->fail($this->letter, "Couldn't write the letter: the AI service is unavailable.");
+        // A provider's own message ("invalid API key", "model not found") tells the user what to fix.
+        $reason = $exception instanceof AiServiceException ? $exception->getMessage() : 'the AI service is unavailable.';
+
+        app(WriteCoverLetter::class)->fail($this->letter, Str::limit("Couldn't write the letter. {$reason}", 250));
     }
 }

@@ -23,6 +23,7 @@ const props = defineProps<{
     coverLetter: CoverLetter | null;
     hasCv: boolean;
     languages: Option[];
+    letterModel: string | null;
 }>();
 
 const { matchOf } = useLiveMatches();
@@ -123,7 +124,7 @@ const destroy = () => {
                     </form>
                 </section>
 
-                <CoverLetterPanel :vacancy-id="vacancy.id" :letter="coverLetter" :has-cv="hasCv" :languages="languages" />
+                <CoverLetterPanel :vacancy-id="vacancy.id" :letter="coverLetter" :has-cv="hasCv" :languages="languages" :own-model="letterModel" />
 
                 <section v-if="application.status_changes?.length" class="space-y-3 rounded-xl border p-4">
                     <h2 class="font-medium">History</h2>

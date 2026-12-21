@@ -25,7 +25,7 @@ class WriteCoverLetter
             return;
         }
 
-        $draft = $this->ai->coverLetter($cv, $vacancy, $letter->language->value);
+        $draft = $this->ai->coverLetter($cv, $vacancy, $letter->language->value, $vacancy->user->aiSettings);
 
         $letter->update(['status' => AiStatus::Done, 'body' => $draft['text'], 'model' => $draft['model']]);
         CoverLetterUpdated::dispatch($letter);
