@@ -24,6 +24,7 @@ that compares my CV with a vacancy and explains what matches and what is missing
 - [x] Paste your CV once: every vacancy gets a match score with covered and missing skills, the list sorts by best fit
 - [x] "Write a draft": a cover letter from the facts in your CV, in one of five languages
 - [x] Local models (Ollama) by default, or your own API key: any OpenAI-compatible API (OpenAI, OpenRouter, Groq, gateways) or Anthropic Claude
+- [x] Public demo mode: one click gives a visitor their own temporary account with sample data, deleted after a day
 - [x] Bring your own key: each user can have letters written by their own OpenAI-compatible or Anthropic key (Settings → AI), stored encrypted
 
 | Match explained on the vacancy page | Vacancies sorted by best match |
@@ -139,6 +140,11 @@ php artisan migrate --seed  # demo data with a CV: demo@jobpilot.test / password
 composer run dev            # app + Vite at http://localhost:8000, queue dashboard at /horizon
                             # emails (sign-up verification) land in Mailpit: http://localhost:8025
 ```
+
+### Deploying
+
+`docker-compose.prod.yml` runs the whole stack on one server with HTTPS (FrankenPHP and Let's Encrypt).
+In demo mode every visitor gets a temporary account with sample data. See [docs/deploy.md](docs/deploy.md).
 
 ## Code quality
 

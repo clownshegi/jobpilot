@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Production setup: one Docker image (FrankenPHP) for the web server, Horizon, Reverb and the scheduler,
+  `docker-compose.prod.yml` with automatic HTTPS, and a deployment guide (`docs/deploy.md`).
+- Public demo mode (`DEMO_MODE`): "Try the demo" creates a temporary account with sample data instead of
+  sign-up. Accounts are deleted after a day, and each gets a few cover letters.
+
 ### Changed
 
 - Match scoring infers languages from a CV's frameworks: a CV that says "Laravel" now covers a PHP

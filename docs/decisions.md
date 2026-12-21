@@ -185,3 +185,25 @@ instance, each user may want their own model and to pay for it themselves.
 - Keys stored in the Python service: a second place holding secrets, and it doesn't know users.
 - Keys kept only in the browser: letters are written by a queued job, not by the browser.
 
+## 15. Production on one server with FrankenPHP; demo visitors get their own accounts
+
+**Context.** A public demo should be one link a recruiter can open. The app needs a web server,
+Horizon, Reverb, the scheduler, the AI service, Postgres and Redis.
+
+**Decision.**
+- One Docker image for all PHP processes, built on FrankenPHP: it is Caddy with PHP inside, so it
+  serves the app, gets a Let's Encrypt certificate and proxies Reverb's WebSockets on the same origin.
+  Horizon, Reverb and the scheduler run the same image with a different command.
+- Everything runs on one VPS with Docker Compose (`docker-compose.prod.yml`). The production image is
+  separate from the development setup, which still mounts the code.
+- Demo mode gives each visitor a fresh account with sample data instead of one shared login: visitors
+  can't see or break each other's data, and nobody needs an email address. An hourly job deletes
+  accounts after 24 hours, through Eloquent so the AI service forgets their embeddings too.
+
+**Alternatives.**
+- Nginx with PHP-FPM, plus a separate proxy for TLS: more containers and config for the same result.
+- A PaaS (Render, Railway, Fly): seven services, pgvector and WebSockets add up to several paid
+  services, and the setup would be specific to that provider.
+- One shared demo login reset every night: the first visitor to move cards around breaks the demo for
+  the rest of the day.
+
