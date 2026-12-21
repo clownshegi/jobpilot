@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint (Pint, ESLint, Prettier)
+    name: Lint and static analysis
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,11 +38,19 @@ jobs:
       - name: Pint
         run: vendor/bin/pint --test
 
+      - name: PHPStan
+        run: |
+          cp .env.example .env
+          vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
       - name: ESLint
         run: npx eslint .
 
       - name: Prettier
         run: npm run format:check
+
+      - name: Type check (vue-tsc)
+        run: npm run types
 
   tests:
     name: Tests (Pest)

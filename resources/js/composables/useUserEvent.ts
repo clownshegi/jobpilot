@@ -6,8 +6,11 @@ import { useEcho } from '@laravel/echo-vue';
  * Events use broadcastAs() names, hence the leading dot.
  */
 export function useUserEvent<TPayload>(event: string, callback: (payload: TPayload) => void) {
-    const page = usePage();
-    const userId = (page.props.auth as { user: { id: number } }).user.id;
+    const user = usePage().props.auth.user;
 
-    return useEcho<TPayload>(`App.Models.User.${userId}`, `.${event}`, callback);
+    if (!user) {
+        throw new Error('useUserEvent() needs a signed-in user.');
+    }
+
+    return useEcho<TPayload>(`App.Models.User.${user.id}`, `.${event}`, callback);
 }

@@ -31,7 +31,7 @@ const submit = () => {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => {
-            const flashed = (page.props.flash as { vacancyImport?: VacancyImport }).vacancyImport;
+            const flashed = page.props.flash.vacancyImport;
 
             if (flashed) {
                 importId.value = flashed.id;

@@ -1,7 +1,9 @@
+import type { PageProps } from '@inertiajs/core';
 import type { LucideIcon } from 'lucide-vue-next';
+import type { VacancyImport } from './models';
 
 export interface Auth {
-    user: User;
+    user: User | null;
 }
 
 export interface BreadcrumbItem {
@@ -16,18 +18,24 @@ export interface NavItem {
     isActive?: boolean;
 }
 
-export interface SharedData {
-    name: string;
-    quote: { message: string; author: string };
-    auth: Auth;
-    ziggy: {
-        location: string;
-        url: string;
-        port: null | number;
-        defaults: Record<string, unknown>;
-        routes: Record<string, string>;
-    };
+// Props shared with every page by HandleInertiaRequests, so usePage().props is typed everywhere.
+declare module '@inertiajs/core' {
+    interface PageProps {
+        name: string;
+        quote: { message: string; author: string };
+        auth: Auth;
+        flash: { vacancyImport: VacancyImport | null };
+        ziggy: {
+            location: string;
+            url: string;
+            port: null | number;
+            defaults: Record<string, unknown>;
+            routes: Record<string, string>;
+        };
+    }
 }
+
+export type SharedData = PageProps;
 
 export interface User {
     id: number;
