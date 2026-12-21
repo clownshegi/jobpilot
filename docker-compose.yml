@@ -44,6 +44,7 @@ services:
       REDIS_HOST: redis
       REVERB_HOST: reverb
       AI_SERVICE_URL: http://ai:8100
+      MAIL_HOST: mailpit
       AI_SERVICE_TOKEN: "${AI_SERVICE_TOKEN:-jobpilot-local-token}"
     depends_on:
       pgsql:
@@ -77,6 +78,14 @@ services:
     depends_on:
       pgsql:
         condition: service_healthy
+
+  # Catches every email the app sends (sign-up verification, password reset) so nothing leaves the machine.
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "${FORWARD_MAILPIT_PORT:-1025}:1025"
+      - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
 
   ollama:
     image: ollama/ollama

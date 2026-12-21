@@ -130,9 +130,10 @@ composer install
 npm install
 php artisan key:generate
 ollama pull nomic-embed-text && ollama pull qwen2.5:14b
-docker compose up -d        # Postgres (pgvector), Redis, Horizon, Reverb, AI service
+docker compose up -d        # Postgres (pgvector), Redis, Horizon, Reverb, AI service, Mailpit
 php artisan migrate --seed  # demo data with a CV: demo@jobpilot.test / password
 composer run dev            # app + Vite at http://localhost:8000, queue dashboard at /horizon
+                            # emails (sign-up verification) land in Mailpit: http://localhost:8025
 ```
 
 ## Code quality
