@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * The foreign key is NOT NULL, so this relation is never null:
+ *
+ * @property-read User $user
+ */
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */

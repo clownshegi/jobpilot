@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * Required foreign keys (NOT NULL), so these relations are never null:
+ *
+ * @property-read User $user
+ * @property-read Company $company
+ */
 class Vacancy extends Model
 {
     /** @use HasFactory<VacancyFactory> */

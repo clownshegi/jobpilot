@@ -72,3 +72,17 @@ transaction never saved.
 
 **Why.** The server stays the single source of truth for what a board looks like, and there is no
 client-side merging logic to get wrong. The cost is one extra request per change, which is fine at this scale.
+
+## 8. PHPStan level 8 without a baseline or ignores
+
+**Context.** Static analysis only helps if its errors are fixed, not hidden. Level 8 adds null-safety checks,
+and two Laravel patterns trip it: `$request->user()` returns `?User`, and a `BelongsTo` property is typed
+`?Model` even when the foreign key is `NOT NULL`.
+
+**Decision.** Controllers and form requests receive the user through `#[CurrentUser] User $user` (the route
+already requires auth, so the type is honest). Models document non-null relations with `@property-read`, which
+matches the schema. Larastan reads casts from `casts()` via `parseModelCastsMethod`. `config/` is not analysed:
+it is framework boilerplate built around `env()`.
+
+**Alternatives.** A baseline file or `@phpstan-ignore` comments would make CI green on day one but let new
+null bugs in silently. Level 9–max mostly adds noise about `mixed` coming from Eloquent and validated input.

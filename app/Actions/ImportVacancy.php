@@ -8,6 +8,7 @@ use App\Exceptions\VacancyImportException;
 use App\Models\Vacancy;
 use App\Models\VacancyImport;
 use App\Services\JobPosting\JobPostingExtractor;
+use App\Support\Url;
 use App\Support\UrlGuard;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -41,8 +42,7 @@ class ImportVacancy
             $posting = $this->extractor->extract($this->fetch($import->url), $import->url)
                 ?? throw new VacancyImportException("Couldn't find a job posting on this page. Add it manually instead.");
 
-            $source = preg_replace('/^www\./', '', (string) parse_url($import->url, PHP_URL_HOST));
-            $vacancy = $this->createVacancy->handle($import->user, $posting->toVacancyData($import->url, $source));
+            $vacancy = $this->createVacancy->handle($import->user, $posting->toVacancyData($import->url, Url::host($import->url)));
 
             $this->update($import, ImportStatus::Done, $vacancy);
         } catch (VacancyImportException $exception) {

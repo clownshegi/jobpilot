@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - bootstrap/app.php
+        - database
+        - routes
+    tmpDir: storage/framework/cache/phpstan
+    # Read casts from the casts() method, not only from the $casts property.
+    parseModelCastsMethod: true

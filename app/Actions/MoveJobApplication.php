@@ -46,7 +46,7 @@ class MoveJobApplication
     }
 
     /**
-     * @return list<int>
+     * @return array<int, int> application ids keyed by their current position
      */
     private function columnIds(User $user, ApplicationStatus $status, ?int $except = null): array
     {
@@ -58,11 +58,12 @@ class MoveJobApplication
             ->orderBy('id')
             ->lockForUpdate()
             ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
             ->all();
     }
 
     /**
-     * @param  list<int>  $ids  application ids in their new order
+     * @param  array<int, int>  $ids  application ids keyed by their new position
      */
     private function renumber(array $ids): void
     {

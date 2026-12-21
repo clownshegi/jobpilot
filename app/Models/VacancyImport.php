@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A request to import a vacancy from a URL, processed by a queued job.
+ *
+ * The foreign key is NOT NULL, so this relation is never null:
+ *
+ * @property-read User $user
  */
 class VacancyImport extends Model
 {

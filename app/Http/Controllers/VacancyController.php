@@ -13,6 +13,7 @@ use App\Http\Resources\JobApplicationResource;
 use App\Http\Resources\VacancyResource;
 use App\Models\User;
 use App\Models\Vacancy;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,14 +24,14 @@ use Inertia\Response;
 
 class VacancyController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, #[CurrentUser] User $user): Response
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
         ]);
 
-        $vacancies = $request->user()->vacancies()
+        $vacancies = $user->vacancies()
             ->with(['company', 'application'])
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(
                 fn (Builder $query) => $query
@@ -52,14 +53,14 @@ class VacancyController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(#[CurrentUser] User $user): Response
     {
-        return Inertia::render('vacancies/Create', $this->formOptions($request->user()));
+        return Inertia::render('vacancies/Create', $this->formOptions($user));
     }
 
-    public function store(StoreVacancyRequest $request, CreateVacancy $createVacancy): RedirectResponse
+    public function store(StoreVacancyRequest $request, #[CurrentUser] User $user, CreateVacancy $createVacancy): RedirectResponse
     {
-        $vacancy = $createVacancy->handle($request->user(), $request->validated());
+        $vacancy = $createVacancy->handle($user, $request->validated());
 
         return to_route('vacancies.show', $vacancy);
     }
@@ -77,13 +78,13 @@ class VacancyController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Vacancy $vacancy): Response
+    public function edit(#[CurrentUser] User $user, Vacancy $vacancy): Response
     {
         Gate::authorize('update', $vacancy);
 
         return Inertia::render('vacancies/Edit', [
             'vacancy' => VacancyResource::make($vacancy->load('company')),
-            ...$this->formOptions($request->user()),
+            ...$this->formOptions($user),
         ]);
     }
 

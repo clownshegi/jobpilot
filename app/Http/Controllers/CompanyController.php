@@ -6,17 +6,18 @@ use App\Events\BoardChanged;
 use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CompanyController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(#[CurrentUser] User $user): Response
     {
-        $companies = $request->user()->companies()
+        $companies = $user->companies()
             ->withCount('vacancies')
             ->orderBy('name')
             ->get();
@@ -26,9 +27,9 @@ class CompanyController extends Controller
         ]);
     }
 
-    public function store(CompanyRequest $request): RedirectResponse
+    public function store(CompanyRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
-        $request->user()->companies()->create($request->validated());
+        $user->companies()->create($request->validated());
 
         return back();
     }

@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/vue-starter-kit",
+    "name": "clownshegi/jobpilot",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Job-search tracker with a kanban board, import by link and AI matching.",
     "keywords": [
         "laravel",
-        "framework"
+        "inertia",
+        "vue",
+        "job-search"
     ],
     "license": "MIT",
     "require": {
@@ -15,11 +17,12 @@
         "laravel/horizon": "^5.52",
         "laravel/reverb": "^1.14",
         "laravel/tinker": "^2.10.1",
-        "predis/predis": "^3.7",
+        "predis/predis": "^3.8.1",
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.0",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.18",
         "laravel/sail": "^1.41",
@@ -56,6 +59,7 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
+        "analyse": "phpstan analyse --memory-limit=1G",
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#fdba74\" \"php artisan serve\" \"npm run dev\" --names=server,vite"

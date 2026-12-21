@@ -4,16 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Resources\VacancyResource;
-use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(#[CurrentUser] User $user): Response
     {
-        $user = $request->user();
-
         $counts = $user->jobApplications()
             ->toBase()
             ->selectRaw('job_applications.status, count(*) as total')

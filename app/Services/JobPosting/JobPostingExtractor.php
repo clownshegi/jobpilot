@@ -3,6 +3,7 @@
 namespace App\Services\JobPosting;
 
 use App\Enums\WorkMode;
+use App\Support\Url;
 use Dom\HTMLDocument;
 
 /**
@@ -18,7 +19,7 @@ class JobPostingExtractor
         $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
 
         foreach ($document->querySelectorAll('script[type="application/ld+json"]') as $script) {
-            $data = json_decode($script->textContent, true);
+            $data = json_decode($script->textContent ?? '', true);
             $schema = is_array($data) ? $this->findJobPosting($data) : null;
 
             if ($schema !== null && ($posting = $this->fromSchema($schema, $url)) !== null) {
@@ -74,7 +75,7 @@ class JobPostingExtractor
 
         return new JobPosting(
             title: $title,
-            company: $company ?? $this->host($url),
+            company: $company ?? Url::host($url),
             description: $this->htmlToText($schema['description'] ?? null),
             location: $this->location($schema['jobLocation'] ?? null),
             workMode: in_array('TELECOMMUTE', (array) ($schema['jobLocationType'] ?? []), true) ? WorkMode::Remote : null,
@@ -96,7 +97,7 @@ class JobPostingExtractor
 
         return new JobPosting(
             title: $title,
-            company: $meta('meta[property="og:site_name"]') ?? $this->host($url),
+            company: $meta('meta[property="og:site_name"]') ?? Url::host($url),
             description: $meta('meta[property="og:description"]') ?? $meta('meta[name="description"]'),
         );
     }
@@ -167,10 +168,5 @@ class JobPostingExtractor
         $value = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
 
         return $value === '' ? null : $value;
-    }
-
-    private function host(string $url): string
-    {
-        return preg_replace('/^www\./', '', (string) parse_url($url, PHP_URL_HOST));
     }
 }

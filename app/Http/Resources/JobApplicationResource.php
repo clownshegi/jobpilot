@@ -30,7 +30,7 @@ class JobApplicationResource extends JsonResource
                     'id' => $change->id,
                     'from_label' => $change->from_status?->label(),
                     'to_label' => $change->to_status->label(),
-                    'created_at' => $change->created_at?->toIso8601String(),
+                    'created_at' => $change->created_at->toIso8601String(),
                 ],
             )),
         ];

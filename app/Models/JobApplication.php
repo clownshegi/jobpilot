@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * My application for a vacancy: where it sits in the pipeline (status + position on the board).
+ *
+ * The foreign key is NOT NULL, so this relation is never null:
+ *
+ * @property-read Vacancy $vacancy
  */
 class JobApplication extends Model
 {
